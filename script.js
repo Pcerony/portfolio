@@ -12,9 +12,9 @@ const translations = {
         info_edu_val: "Based in Fukuoka, Japan",
         info_nat_val: "M.A. Candidate at Kyushu University",
         experience_title: "Experience",
-        exp_1_year: "2024 - Present",
-        exp_1_org: "<a href='https://sodes.org/' target='_blank' class='text-white hover-opacity underline'>SodesLab</a>",
-        exp_1_role: "Strategic Design Course_Kyushu University",
+        exp_1_year: "2024 - 2030",
+        exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
+        exp_1_role: "Strategic Design Course (M.A. & Ph.D.)_Kyushu University",
         exp_2_year: "2021 - 2024",
         exp_2_org: "Industrial Design",
         exp_2_role: "School of Industrial Design_Shandong University of Art & Design",
@@ -74,9 +74,9 @@ const translations = {
         info_edu_val: "现居 日本福冈",
         info_nat_val: "九州大学 硕士在读",
         experience_title: "个人经历",
-        exp_1_year: "2024 至今",
-        exp_1_org: "<a href='https://sodes.org/' target='_blank' class='text-white hover-opacity underline'>SodesLab</a>",
-        exp_1_role: "ストラテジックデザインコース_九州大学",
+        exp_1_year: "2024 - 2030",
+        exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
+        exp_1_role: "战略设计课程（硕博）_九州大学",
         exp_2_year: "2021 - 2024",
         exp_2_org: "工业设计",
         exp_2_role: "工业设计学院_山东工艺美术学院",
@@ -135,9 +135,9 @@ const translations = {
         info_edu_val: "現在地：日本福岡県",
         info_nat_val: "九州大学 修士課程在籍",
         experience_title: "経歴",
-        exp_1_year: "2024 - 現在",
-        exp_1_org: "<a href='https://sodes.org/' target='_blank' class='text-white hover-opacity underline'>SodesLab</a>",
-        exp_1_role: "ストラテジックデザインコース_九州大学",
+        exp_1_year: "2024 - 2030",
+        exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
+        exp_1_role: "ストラテジックデザインコース（修士・博士）_九州大学",
         exp_2_year: "2021 - 2024",
         exp_2_org: "インダストリアルデザイン",
         exp_2_role: "工業デザイン学部_山東工芸美術学院",
@@ -193,44 +193,52 @@ if (typeof portfolioTranslations !== 'undefined') {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = motionPreference?.matches ? null : canvas?.getContext('2d');
 
     // Language Switcher Logic
     const langBtns = document.querySelectorAll('.lang-btn');
     const textElements = document.querySelectorAll('[data-i18n]');
+    const labelledElements = document.querySelectorAll('[data-i18n-label]');
+    const titledElements = document.querySelectorAll('[data-i18n-title]');
+    let languageTimer;
 
-    function setLanguage(lang) {
-        // Update active button
+    function setLanguage(lang, animate = true) {
+        const dictionary = translations[lang];
+        if (!dictionary) return;
+        clearTimeout(languageTimer);
         langBtns.forEach(btn => {
-            if (btn.dataset.lang === lang) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+            const active = btn.dataset.lang === lang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
         });
 
-        // Update text texts with smooth fade
-        textElements.forEach(el => {
-            const key = el.dataset.i18n;
-            if (translations[lang] && translations[lang][key]) {
-                // Quick fade out
-                el.style.opacity = '0';
-                setTimeout(() => {
-                    el.innerHTML = translations[lang][key];
-                    // Fade back in
-                    el.style.opacity = '1';
-                }, 200); // match roughly CSS transition if any, or just brief delay
-            }
-        });
+        const applyLanguage = () => {
+            document.documentElement.lang = lang;
+            textElements.forEach(el => {
+                const translated = dictionary[el.dataset.i18n];
+                if (translated) el.innerHTML = translated;
+                el.classList.remove('translation-fading');
+            });
+            labelledElements.forEach(el => {
+                const translated = dictionary[el.dataset.i18nLabel];
+                if (translated) el.setAttribute('aria-label', translated);
+            });
+            titledElements.forEach(el => {
+                const translated = dictionary[el.dataset.i18nTitle];
+                if (translated) el.title = translated;
+            });
+            window.dispatchEvent(new Event('portfolio:change'));
+        };
 
-        // Update document lang
-        document.documentElement.lang = lang;
-        setTimeout(() => window.dispatchEvent(new Event('portfolio:change')), 220);
+        if (!animate || motionPreference?.matches) {
+            applyLanguage();
+        } else {
+            textElements.forEach(el => el.classList.add('translation-fading'));
+            languageTimer = setTimeout(applyLanguage, 180);
+        }
     }
-
-    // Setup transition for smooth language changing
-    textElements.forEach(el => {
-        el.style.transition = 'opacity 0.3s ease';
-    });
 
     // Event Listeners for lang buttons
     langBtns.forEach(btn => {
@@ -244,24 +252,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const revealOnLoad = document.querySelectorAll('.reveal-on-load');
 
     // Trigger initial load animations
-    setLanguage('ja');
+    setLanguage('ja', false);
 
-    setTimeout(() => {
-        const bgCanvas = document.getElementById('bg-canvas');
-        if (bgCanvas) {
-            bgCanvas.classList.remove('zoomed-intro');
-        }
-
-        // Wait for the red line wave to shrink before revealing texts
+    if (ctx) {
+        document.body.classList.add('has-intro');
+        setTimeout(() => canvas.classList.remove('zoomed-intro'), 50);
         setTimeout(() => {
             revealOnLoad.forEach(el => el.classList.add('visible'));
-        }, 1200);
-
-    }, 50);
+            document.body.classList.remove('has-intro');
+        }, 1250);
+    } else {
+        canvas?.classList.remove('zoomed-intro');
+        revealOnLoad.forEach(el => el.classList.add('visible'));
+    }
 
     // Days in Japan Counter Logic
     let counterStarted = false;
-    const initCounters = () => {
+    const initCounters = (animate = true) => {
         if (counterStarted) return;
         counterStarted = true;
 
@@ -272,6 +279,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const daysElement = document.getElementById('days-counter');
         if (!daysElement) return;
+        if (!animate || motionPreference?.matches) {
+            daysElement.textContent = diffDays;
+            return;
+        }
 
         // Simple counter animation
         let count = 0;
@@ -291,31 +302,28 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Intersection Observer for scroll reveal
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
+    if (!motionPreference?.matches && typeof IntersectionObserver === 'function') {
+        document.body.classList.add('has-reveal-observer');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
                 entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
 
                 // If the hobbies section comes into view, start the counter
-                if (entry.target.id === 'hobbies' || entry.target.closest('#hobbies')) {
+                if (entry.target.closest('#hobbies')) {
                     initCounters();
                 }
-            }
-        });
-    }, {
-        root: null,
-        rootMargin: '0px 0px -10% 0px', // Trigger slightly before element comes into view
-        threshold: 0.1
-    });
-
-    revealElements.forEach(el => {
-        revealObserver.observe(el);
-    });
+            });
+        }, {rootMargin: '0px 0px -10% 0px', threshold: 0.1});
+        revealElements.forEach(el => revealObserver.observe(el));
+    } else {
+        revealElements.forEach(el => el.classList.add('visible'));
+        initCounters(false);
+    }
 
     // Subdued Wave Background Animation
-    const canvas = document.getElementById('bg-canvas');
-    if (canvas) {
-        const ctx = canvas.getContext('2d');
+    if (ctx) {
         let width, height;
         let time = 0;
         let targetScroll = window.scrollY;
@@ -405,21 +413,15 @@ document.addEventListener('DOMContentLoaded', () => {
             drawWaveGroup(topGroupBaseY, 1);
 
             // Group 2: The new wave group emerging from the bottom
-            const contactSection = document.getElementById('contact');
-            let bottomGroupBaseY = height * 2; // Default to hidden off-screen
-
-            if (contactSection) {
-                const rect = contactSection.getBoundingClientRect();
-                // We map this section's relative viewport position to the wave's Y.
-                // Shifted significantly upwards: target resting point is now negative (above screen top if fully scrolled)
-                bottomGroupBaseY = (height * -0.2) + (rect.top * 1.0);
-            }
-
-            // Only draw second group if it's remotely close to or inside the viewport to save GPU
-            if (bottomGroupBaseY > -3000 && bottomGroupBaseY < height + 800) {
-                // Opacity fades in as it enters, trigger even earlier
-                const entranceOpacity = Math.min(1, Math.max(0, (height * 2.0 - bottomGroupBaseY) / 500));
-                drawWaveGroup(bottomGroupBaseY, entranceOpacity);
+            if (!document.getElementById('home-page')?.hidden) {
+                const contactSection = document.getElementById('contact');
+                if (contactSection) {
+                    const bottomGroupBaseY = height * -0.2 + contactSection.getBoundingClientRect().top;
+                    if (bottomGroupBaseY > -3000 && bottomGroupBaseY < height + 800) {
+                        const entranceOpacity = Math.min(1, Math.max(0, (height * 2 - bottomGroupBaseY) / 500));
+                        drawWaveGroup(bottomGroupBaseY, entranceOpacity);
+                    }
+                }
             }
 
             // Time advances faster if scrolling fast
@@ -445,6 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
             jacker.track.classList.remove('hijack-track');
         });
         scrollJackers = [];
+        if (motionPreference?.matches) return;
 
         const workItems = document.querySelectorAll('.work-item');
         workItems.forEach(item => {
@@ -487,11 +490,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             scrollJackers.push({ spacer, item, track, maxTranslate, topOffset });
         });
+        updateScrollTracks();
     }
 
     // Initialize after layout is settled
     setTimeout(setupScrollJacking, 300);
     window.addEventListener('portfolio:change', setupScrollJacking);
+    document.fonts?.ready.then(setupScrollJacking);
+    motionPreference?.addEventListener?.('change', setupScrollJacking);
 
     // De-bounce resize
     let resizeTimer;
@@ -501,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Update scroll
-    window.addEventListener('scroll', () => {
+    function updateScrollTracks() {
         scrollJackers.forEach(jacker => {
             const rect = jacker.spacer.getBoundingClientRect();
             // When spacer's top reaches the sticky topOffset, pinning begins
@@ -515,7 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 jacker.track.style.transform = `translateX(0px)`;
             }
         });
-    }, { passive: true });
+    }
+    window.addEventListener('scroll', updateScrollTracks, { passive: true });
 
     // --- Theme Switcher (Light/Dark Mode) ---
     const themeToggleBtn = document.getElementById('theme-toggle');
@@ -542,9 +549,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Light mode = show Moon (to switch to dark), Dark mode = show Sun (to switch to light)
         const isCurrentlyLight = document.body.classList.contains('light-mode');
         themeIcon.innerHTML = isCurrentlyLight ? moonSVG : sunSVG;
+        themeToggleBtn.setAttribute('aria-pressed', String(isCurrentlyLight));
 
         themeToggleBtn.addEventListener('click', () => {
             const willBeLight = !document.body.classList.contains('light-mode');
+            themeToggleBtn.setAttribute('aria-pressed', String(willBeLight));
 
             if (willBeLight) {
                 document.body.classList.add('light-mode');
@@ -573,33 +582,44 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(err => console.error('Error fetching Instagram feed:', err));
     }
     // --- QR Full Screen Modal Logic ---
-    const qrTriggers = document.querySelectorAll('.qr-trigger');
+    const qrTriggers = document.querySelectorAll('.social-modal-trigger');
     const qrModal = document.getElementById('qr-modal');
     const qrModalImg = document.getElementById('qr-modal-img');
-    const qrModalText = document.getElementById('qr-modal-text');
+    const qrTitle = document.getElementById('qr-title');
     const qrClose = document.getElementById('qr-close');
 
-    if (qrModal) {
+    if (qrModal && qrClose) {
+        let qrOpener;
         qrTriggers.forEach(trigger => {
-            trigger.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
+            trigger.addEventListener('click', () => {
+                if (qrModal.open) return;
+                qrOpener = trigger;
                 qrModalImg.src = trigger.dataset.qr;
-                qrModalText.textContent = trigger.dataset.id;
-                qrModal.classList.add('active');
+                qrTitle.textContent = trigger.dataset.id;
+                qrModal.showModal();
+                qrClose.focus();
             });
         });
 
         const closeModal = () => {
-            qrModal.classList.remove('active');
+            if (qrModal.open) qrModal.close();
         };
 
-        if (qrClose) {
-            qrClose.addEventListener('click', closeModal);
-        }
+        qrClose.addEventListener('click', closeModal);
+        qrModal.addEventListener('close', () => {
+            if (qrModal.open) return;
+            qrOpener?.focus({preventScroll: true});
+            qrOpener = undefined;
+        });
 
         qrModal.addEventListener('click', (e) => {
             if (e.target === qrModal) {
+                closeModal();
+            }
+        });
+        qrModal.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
                 closeModal();
             }
         });

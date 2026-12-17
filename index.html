@@ -3,9 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HEISEI'S PAGE</title>
-    <meta name="portfolio-version" content="20261011.7">
+    <meta name="portfolio-version" content="20261204.1">
     <!-- Favicon (Red Knot Logo) -->
     <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261011.7">
+    <link rel="stylesheet" href="style.css?v=20261204.1">
 </head>
 
 <body class="light-mode">
@@ -24,14 +24,14 @@
         }
     </script>
     <!-- Canvas Dynamic Background -->
-    <canvas id="bg-canvas" class="zoomed-intro"></canvas>
+    <canvas id="bg-canvas" class="zoomed-intro" aria-hidden="true"></canvas>
 
     <!-- Top Nav / Language Switcher -->
     <header class="navbar reveal-on-load">
         <!-- Theme Toggle Button -->
-        <button id="theme-toggle" class="hover-opacity"
-            style="color: #ffffff; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <button type="button" id="theme-toggle" class="hover-opacity" aria-label="Light mode"
+            aria-pressed="true" data-i18n-label="theme_toggle_label">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
                 <circle cx="12" cy="12" r="5"></circle>
                 <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -45,9 +45,9 @@
             </svg>
         </button>
         <div class="lang-switcher">
-            <span class="lang-btn" data-lang="en">EN</span>
-            <span class="lang-btn" data-lang="zh">中</span>
-            <span class="lang-btn active" data-lang="ja">JP</span>
+            <button type="button" class="lang-btn active" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh" lang="zh" aria-label="中文" aria-pressed="false">中</button>
+            <button type="button" class="lang-btn" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">JP</button>
         </div>
     </header>
 
@@ -57,7 +57,7 @@
         <section id="cover" class="section fill-height flex-center">
             <div class="container text-center reveal-on-load">
                 <h1 class="font-light tracking-wide text-white cover-name">HEISEI</h1>
-                <p class="font-regular text-gray mt-4" data-i18n="cover_title">Product Designer</p>
+                <p class="font-regular text-gray mt-4" data-i18n="cover_title">Total Design Student</p>
             </div>
         </section>
 
@@ -66,20 +66,19 @@
             <div class="container reveal">
                 <p class="section-label text-dark-gray" data-i18n="nav_about">Self Introduction</p>
                 <div id="profile-identity" class="profile-identity">
-                    <h2>王平成</h2>
+                    <h2 data-i18n="profile_name">王平成</h2>
                     <p class="profile-english-name">OU HEISEI</p>
                     <p class="profile-gender"><span data-i18n="profile_gender_label">Gender</span><span data-i18n="profile_gender_value">Male</span></p>
                 </div>
 
-                <div class="about-info border-top pt-4"
-                    style="margin-top: 2.5rem; border-top: 1px solid var(--color-border); padding-top: 2rem; display: flex; flex-wrap: wrap; gap: 2.5rem;">
+                <div class="about-info">
                     <p class="text-white font-medium text-sm" data-i18n="info_role_val">Born in Anhui, China</p>
                     <p class="text-white font-medium text-sm" data-i18n="info_edu_val">Based in Fukuoka, Japan</p>
                     <p class="text-white font-medium text-sm" data-i18n="info_nat_val">M.A. Candidate at Kyushu
                         University</p>
                 </div>
                 <p class="about-focus text-light-gray" data-i18n="about_text">
-                    My focus lies in discovering the 'leverage points' hidden within user experiences, using minimal
+                    My focus lies in discovering the <span class="text-glow-red">'leverage points'</span> hidden within user experiences, using minimal
                     effort to drive maximum impact.
                 </p>
             </div>
@@ -92,41 +91,66 @@
 
                 <div class="experience-list">
                     <div class="experience-item">
-                        <div class="text-gray text-sm font-medium" data-i18n="exp_1_year">2023 - Present</div>
+                        <div class="text-gray text-sm font-medium" data-i18n="exp_1_year">2024 - 2030</div>
                         <div>
-                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_1_org">Kyushu University</p>
-                            <p class="text-dark-gray text-sm" data-i18n="exp_1_role">M.A. Researcher in Product Design
-                            </p>
+                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_1_org"><a href="https://sodes.org/" target="_blank" rel="noopener noreferrer" class="text-white hover-opacity underline">SoDesLab</a></p>
+                            <p class="text-dark-gray text-sm" data-i18n="exp_1_role">Strategic Design Course (M.A. &amp; Ph.D.)_Kyushu University</p>
                         </div>
                     </div>
 
                     <div class="experience-item">
-                        <div class="text-gray text-sm font-medium" data-i18n="exp_2_year">2021 - 2023</div>
+                        <div class="text-gray text-sm font-medium" data-i18n="exp_2_year">2021 - 2024</div>
                         <div>
-                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_2_org">Freelance</p>
-                            <p class="text-dark-gray text-sm" data-i18n="exp_2_role">Independent Digital Designer</p>
+                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_2_org">Industrial Design</p>
+                            <p class="text-dark-gray text-sm" data-i18n="exp_2_role">School of Industrial Design_Shandong University of Art &amp; Design</p>
                         </div>
                     </div>
 
                     <div class="experience-item">
-                        <div class="text-gray text-sm font-medium" data-i18n="exp_3_year">2017 - 2021</div>
+                        <div class="text-gray text-sm font-medium" data-i18n="exp_3_year">2020 - 2021</div>
                         <div>
-                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_3_org">Tech Startup</p>
-                            <p class="text-dark-gray text-sm" data-i18n="exp_3_role">UI/UX Designer</p>
+                            <p class="text-white font-medium text-base mb-1" data-i18n="exp_3_org">Landscape Architecture</p>
+                            <p class="text-dark-gray text-sm" data-i18n="exp_3_role">School of Architecture &amp; Landscape Design_Shandong University of Art &amp; Design</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 3.5 Research -->
+        <section id="activities" class="section pt-section pb-section" aria-labelledby="activities-title">
+            <div class="container reveal">
+                <h2 id="activities-title" class="section-label text-dark-gray" data-i18n="nav_activities">Ongoing Activities</h2>
+                <div class="activities-list">
+                    <a class="activity-item" href="https://eye-study-recruitment.heisei.space/" target="_blank" rel="noopener noreferrer"
+                        aria-labelledby="activity-eye-title" aria-describedby="activity-eye-meta activity-eye-desc">
+                        <div>
+                            <p id="activity-eye-meta" class="text-xs text-dark-gray font-medium mb-1" data-i18n="activity_1_meta">RECRUITING · DEC–JAN</p>
+                            <h3 id="activity-eye-title" class="font-medium text-white text-lg" data-i18n="activity_1_title">Participants Wanted: Eye-Tracking Study on Plant Sign Readability</h3>
+                            <p id="activity-eye-desc" class="text-gray text-sm mt-2" data-i18n="activity_1_desc">About 10 minutes of non-contact webcam recording at the Media Studio, 2nd floor of Building 7, Kyushu University Ohashi Campus. Japanese, English and Chinese supported. Snacks provided.</p>
+                        </div>
+                        <span class="activity-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                    <a class="activity-item" href="https://rerecords.space/" target="_blank" rel="noopener noreferrer"
+                        aria-labelledby="activity-rerecords-title" aria-describedby="activity-rerecords-meta activity-rerecords-desc">
+                        <div>
+                            <p id="activity-rerecords-meta" class="text-xs text-dark-gray font-medium mb-1" data-i18n="activity_2_meta">OPEN CALL · PHASE 2</p>
+                            <h3 id="activity-rerecords-title" class="font-medium text-white text-lg" data-i18n="activity_2_title">RERE-CORDS Phase 2 Open Call</h3>
+                            <p id="activity-rerecords-desc" class="text-gray text-sm mt-2" data-i18n="activity_2_desc">A collaborative project that reimagines discarded vinyl records. Phase 2 is accepting works, ideas and sketches for the 2027 exhibition.</p>
+                        </div>
+                        <span class="activity-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Research -->
         <section id="research" class="section pt-section pb-section">
             <div class="container reveal">
                 <p class="section-label text-dark-gray mb-8" data-i18n="nav_research">Research</p>
                 <a id="research-cover" class="research-cover" href="#research-detail">
                     <img src="./images/research/gaze-heatmap.png" alt="Gaze attention heatmap over an interpretive plant sign" loading="lazy">
                     <div class="research-cover-caption">
-                        <h3 data-i18n="research_main_title">Master's Research Overview</h3>
+                        <h3 data-i18n="research_main_title">Master's Research: A Study on Co-creation Tools for Designing Interpretive Signage</h3>
                         <span class="research-cover-action"><span data-i18n="research_open">Explore Research</span><span aria-hidden="true">&rarr;</span></span>
                     </div>
                 </a>
@@ -136,58 +160,55 @@
                 <div class="research-main reveal-item mb-12">
                     <img class="research-main-image research-heatmap mb-8" src="./images/research/gaze-heatmap.png" alt="Gaze attention heatmap over an interpretive plant sign" loading="lazy">
 
-                    <h3 class="font-medium text-white text-xl" data-i18n="research_main_title">Master's Research
-                        Overview</h3>
+                    <h3 id="research-detail-title" class="font-medium text-white text-xl" data-i18n="research_main_title">Master's Research: A Study on Co-creation Tools for Designing Interpretive Signage</h3>
                     <p class="text-xs text-dark-gray uppercase tracking-widest mt-2 mb-2 font-medium"
-                        data-i18n="research_main_sub">2024 - 2025 / KYUSHU UNIVERSITY</p>
-                    <p class="font-light text-gray mt-2 text-md leading-relaxed" data-i18n="research_main_desc">A
-                        comprehensive exploration of co-creation tools designed for interpretive signage, focusing on
-                        collaborative design methodologies.</p>
+                        data-i18n="research_main_sub">Case Study of Fukuoka City Botanical Garden Greenhouse</p>
+                    <p class="font-light text-gray mt-2 text-md leading-relaxed" data-i18n="research_main_desc">Using the interpretive signage in the greenhouse of Fukuoka City Botanical Garden as a case study, this research clarifies existing issues and explores the ideal forms and specific tools for co-designing better interpretive signage.</p>
                 </div>
 
-                <div class="research-list" style="display: flex; flex-direction: column; gap: 2.5rem;">
-                    <a href="https://pcerony.github.io/signage-annotator/" class="research-item hover-opacity group"
-                        style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; text-decoration: none;">
-                        <div class="research-thumb bg-dark-gray"
-                            style="width: 80px; height: 80px; flex-shrink: 0; background-color: #1a1a1a; background-image: url('./images/research/R1.png'); background-size: cover; background-position: center;">
-                        </div>
+                <div class="research-list">
+                    <a href="https://pcerony.github.io/signage-annotator/" class="research-item hover-opacity">
+                        <img class="research-thumb" src="./images/research/R1.png" alt="" loading="lazy">
                         <div class="research-text">
                             <h3 class="font-medium text-white text-lg" data-i18n="research_1_title">Signage Annotator: Image Coding and Annotation Tool</h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
                                 data-i18n="research_1_sub">2026 / TOOL DEVELOPMENT</p>
-                            <p class="font-light text-gray mt-2 text-sm leading-relaxed" data-i18n="research_1_desc">A tool for coding and analyzing interpretive signage with A/R/S design principles.</p>
+                            <p class="font-light text-gray mt-2 text-sm leading-relaxed" data-i18n="research_1_desc">A co-creation tool for positioning, coding, annotating, and analyzing interpretive signage images based on the A/R/S interpretation design principles. It presents the current design characteristics of interpretive signage in various areas through analytical reports.</p>
                         </div>
                     </a>
 
-                    <a href="https://eyetracktool-fluxsyak.manus.space/" class="research-item hover-opacity group"
-                        style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; text-decoration: none;">
-                        <div class="research-thumb bg-dark-gray"
-                            style="width: 80px; height: 80px; flex-shrink: 0; background-color: #1a1a1a; background-image: url('./images/research/R2.png'); background-size: cover; background-position: center;">
-                        </div>
+                    <a href="https://eyetracktool-fluxsyak.manus.space/" class="research-item hover-opacity">
+                        <img class="research-thumb" src="./images/research/R2.png" alt="" loading="lazy">
                         <div class="research-text">
                             <h3 class="font-medium text-white text-lg" data-i18n="research_2_title">Visual Analytics: Eye Tracking Tool</h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
                                 data-i18n="research_2_sub">2026 / TOOL DEVELOPMENT</p>
                             <p class="font-light text-gray mt-2 text-sm leading-relaxed" data-i18n="research_2_desc">
-                                A webcam-based prototype for examining visual attention to interpretive signage.</p>
+                                An eye-tracking tool implemented using a webcam. It uses heatmaps to understand users' attention concentration and visual flow when viewing interpretive signage.</p>
                         </div>
                     </a>
 
                     <a href="https://www.jstage.jst.go.jp/article/designresearch/91/0/91_62/_article/-char/ja"
-                        class="research-item hover-opacity group"
-                        style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; text-decoration: none;">
-                        <div class="research-thumb bg-dark-gray"
-                            style="width: 80px; height: 80px; flex-shrink: 0; background-color: #1a1a1a; background-image: url('./images/research/R3.png'); background-size: cover; background-position: center;">
-                        </div>
+                        class="research-item hover-opacity">
+                        <img class="research-thumb" src="./images/research/R3.png" alt="" loading="lazy">
 
                         <div class="research-text">
-                            <h3 class="font-medium text-white text-lg" data-i18n="research_3_title">Publication</h3>
+                            <h3 class="font-medium text-white text-lg" data-i18n="research_3_title">Participatory and Systemic Problem Extraction Framework</h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
                                 data-i18n="research_3_sub">2025 / ACADEMIC PUBLICATION</p>
                             <p class="font-light text-gray mt-2 text-sm leading-relaxed" data-i18n="research_3_desc">
-                                Published research on participatory and systemic problem extraction.</p>
+                                Oral presentation at the Society for Art and Science 2025 Autumn Conference, introducing a framework for extracting co-creation issues prior to applying co-design.</p>
                         </div>
                     </a>
+
+                    <div class="research-item">
+                        <img class="research-thumb" src="./images/research/R2.png" alt="" loading="lazy">
+                        <div class="research-text">
+                            <h3 class="font-medium text-white text-lg" data-i18n="research_4_title">Co-creation Study on Botanical Garden Interpretive Signage II — Non-contact Eye-Tracking Evaluation Tool</h3>
+                            <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium" data-i18n="research_4_sub">2026 / AUTUMN CONFERENCE</p>
+                            <p class="font-light text-gray mt-2 text-sm leading-relaxed" data-i18n="research_4_desc">Presented at the 2026 autumn conference: SIGN Visual Attention / Visual Analytics, a non-contact eye-tracking evaluation tool for real-world public settings. Authors: 王平成・張彦芳. Details and links to follow.</p>
+                        </div>
+                    </div>
                 </div>
                 </div>
             </div>
@@ -198,17 +219,19 @@
             <div class="container">
                 <p class="section-label text-dark-gray mb-8" data-i18n="portfolio_title">Design Works</p>
                 <div class="category-cover-grid">
-                    <a id="cover-concept" class="category-cover" href="#works-concept">
-                        <img src="./images/work1/01.png" alt="OVO AI hardware design" loading="lazy">
-                        <span data-i18n="category_concept">Concept Design</span>
+                    <a id="cover-koto" class="category-cover" href="#works-koto">
+                        <img src="./images/practice/myriorama-analysis-ja.jpg" alt="Current Myriorama four-step workbench in Japanese" loading="lazy">
+                        <span data-i18n="category_koto">Koto Design</span>
+                        <small data-i18n="category_koto_sub">Experiences &amp; Systems</small>
                     </a>
-                    <a id="cover-everyday" class="category-cover" href="#works-everyday">
-                        <img src="./images/practice/myriorama-analysis-ja.jpg" alt="Current Myriorama four-step workbench" loading="lazy">
-                        <span data-i18n="category_everyday">Design Practice</span>
+                    <a id="cover-mono" class="category-cover" href="#works-mono">
+                        <img src="./images/work1/01.png" alt="OVO AI hardware design" loading="lazy">
+                        <span data-i18n="category_mono">Mono Design</span>
+                        <small data-i18n="category_mono_sub">Objects &amp; Prototypes</small>
                     </a>
                     <a id="cover-lab" class="category-cover" href="#works-lab">
                         <img src="./images/lab/logo.png" alt="SoDesLab logo" class="lab-logo-cover" loading="lazy">
-                        <span data-i18n="category_lab">SodesLab</span>
+                        <span data-i18n="category_lab">SoDesLab</span>
                         <small data-i18n="category_lab_sub">Website Operations / Merchandise Development</small>
                     </a>
                     <a id="cover-aws" class="category-cover" href="#works-aws">
@@ -218,14 +241,14 @@
                     </a>
                 </div>
 
-                <section id="works-aws" class="portfolio-band" aria-labelledby="cover-aws" tabindex="-1" hidden>
-<h2 class="portfolio-band-title text-white" data-i18n="category_aws">Amazon Web Service User Group</h2>
+                <section id="works-aws" class="portfolio-band" aria-labelledby="works-aws-title" tabindex="-1" hidden>
+<h2 id="works-aws-title" class="portfolio-band-title text-white" data-i18n="category_aws">Amazon Web Service User Group</h2>
 <p class="portfolio-band-subtitle" data-i18n="category_aws_sub">Merchandise Development</p>
 <div class="portfolio-grid">
 <article class="work-item project-media aws-project" data-aws-project="shirt" >
 <div class="work-images-scroll"><div class="work-image"><img src="./images/aws/shirt-front.jpg" alt="Community T-shirt front composition" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/aws/shirt-side.jpg" alt="Community T-shirt side and Leader sleeve" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="aws_shirt_title">UG | Community T-shirt</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="aws_shirt_sub">APPAREL GRAPHICS / COMMUNITY IDENTITY</p><p class="text-gray text-sm mt-2" data-i18n="aws_shirt_desc">Code-inspired graphics and community messages translated into chest and sleeve compositions.</p></div>
+<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="aws_shirt_title">UG | Community T-shirt</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="aws_shirt_sub">APPAREL GRAPHICS / COMMUNITY IDENTITY</p><p class="text-gray text-sm mt-2" data-i18n="aws_shirt_desc">Code-inspired graphics and community messages translated into chest and sleeve compositions, developed through multiple proposals.</p></div>
 </article>
 <article class="work-item project-media aws-project" data-aws-project="bag">
 <div class="work-image-single"><div class="work-image"><img src="./images/aws/bag-main.jpg" alt="Selected pouch with mint green and yellow service icons" loading="lazy" decoding="async"></div></div>
@@ -234,8 +257,8 @@
 </div>
 </section>
 
-                <section id="works-lab" class="portfolio-band" aria-labelledby="cover-lab" tabindex="-1" hidden>
-<h2 class="portfolio-band-title text-white" data-i18n="category_lab">SoDesLab</h2>
+                <section id="works-lab" class="portfolio-band" aria-labelledby="works-lab-title" tabindex="-1" hidden>
+<h2 id="works-lab-title" class="portfolio-band-title text-white" data-i18n="category_lab">SoDesLab</h2>
 <p class="portfolio-band-subtitle" data-i18n="category_lab_sub">Website Operations / Merchandise Development</p>
 <div class="portfolio-grid">
 <article class="work-item project-media" data-lab-project="development">
@@ -251,7 +274,7 @@
 <div class="work-images-scroll"><div class="work-image"><img src="./images/lab/plog-wall.jpg" alt="Lab P-log shared photo and diary wall" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/lab/plog-story.jpg" alt="Loaded diary article by Heisei" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/taki/page-07.jpg" alt="TAKI portfolio page explaining P-log and three publishing workflow phases" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="lab_ops_title">SoDesLab | Lab P-log</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="lab_ops_sub">WEBSITE OPERATIONS / AUTOMATED PUBLISHING</p><p class="text-gray text-sm mt-2" data-i18n="lab_ops_desc">A shared photo wall where lab members pair their photographs with diary-style stories. Photo cards lead to the full article, bringing individual experiences into the lab's collective record.</p></div><p class="text-gray text-sm mt-2" data-i18n="lab_ops_flow">Members write in Google Docs. A local AI workflow checks for updates on a schedule, downloads and parses articles, identifies authors and dates, uploads media and content to the server, and updates the website in chronological order.</p>
+<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="lab_ops_title">SoDesLab | Lab P-log</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="lab_ops_sub">WEBSITE OPERATIONS / AUTOMATED PUBLISHING</p><p class="text-gray text-sm mt-2" data-i18n="lab_ops_desc">A shared photo wall where lab members pair their photographs with diary-style stories. Photo cards lead to the full article, bringing individual experiences into the lab's collective record.</p></div><p class="text-gray text-sm mt-2" data-i18n="lab_ops_flow">Three publishing stages documented in the TAKI portfolio: manual conversion from Google Docs, separation of code and article assets, then automated synchronization with OpenClaw. Members write in Google Docs; the workflow downloads, deploys and integrates articles into the website.</p>
 </article>
 <article class="work-item project-media" data-lab-project="shirts">
 <div class="work-images-scroll"><div class="work-image"><img src="./images/lab/shirt-front.jpg" alt="Lab member Zoe T-shirt front mockup" loading="lazy" decoding="async"></div>
@@ -264,11 +287,12 @@
 <template data-content-slot="lab-hito-hana"></template>
 </section>
 
-                <section id="works-everyday" class="portfolio-band" aria-labelledby="cover-everyday" tabindex="-1" hidden>
-<h2 class="portfolio-band-title text-white" data-i18n="category_everyday">Design Practice</h2>
+                <section id="works-koto" class="portfolio-band" aria-labelledby="works-koto-title" tabindex="-1" hidden>
+<h2 id="works-koto-title" class="portfolio-band-title text-white" data-i18n="category_koto">Koto Design</h2>
+<p class="portfolio-band-subtitle" data-i18n="category_koto_sub">Experiences &amp; Systems</p>
 <div class="portfolio-grid">
 <article class="work-item project-media" data-practice-project="montage">
-<div class="work-image-single"><div class="work-image"><img src="./images/practice/myriorama-analysis-ja.jpg" alt="Myriorama current light interface with analysis, memory, storyboard and narrative reordering steps" loading="lazy" decoding="async"></div></div>
+<div class="work-image-single"><div class="work-image"><img src="./images/practice/myriorama-analysis-ja.jpg" alt="Myriorama current Japanese light interface with analysis, memory, storyboard and narrative reordering steps" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_montage_title">Myriorama | AI Montage Workbench</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_montage_sub">UI / UX / AI WORKFLOW</p><p class="text-gray text-sm mt-2" data-i18n="practice_montage_desc">The current Myriorama interface organizes film analysis into four stages: source analysis, character and prop memory, shot review, and narrative reordering. Human confirmation connects AI analysis with the comparison of alternative story structures.</p></div>
 </article>
 <article class="work-item project-media" data-practice-project="amino-ar">
@@ -291,33 +315,12 @@
 <div class="work-images-scroll project-documents"><div class="work-image"><img src="./images/practice/memories-overview.jpg" alt="Activity overview from the updated 15-page Moving Memories presentation" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/practice/memories-system.jpg" alt="Revised Moving Memories service system diagram, page 15" loading="lazy" decoding="async"></div></div>
 </article>
-<article class="work-item project-media" data-practice-project="business-card">
-<div class="work-images-scroll"><div class="work-image"><img src="./images/practice/business-card.jpg" alt="First-generation 3D printed personal business card with embedded NFC tag" loading="lazy" decoding="async"></div>
-<div class="work-image"><img src="./images/practice/business-card-nfc.jpg" alt="Phone touching the NFC business card to open the personal website" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_card_title">First-generation NFC Business Card</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_card_sub">PRODUCT DESIGN / PHYSICAL-DIGITAL INTERACTION</p><p class="text-gray text-sm mt-2" data-i18n="practice_card_desc">A 3D printed personal business card with an embedded NFC tag. Touching it with a compatible phone opens the personal website. Original card and interaction photographs from the TAKI portfolio.</p></div>
-</article>
-<article class="work-item project-media" data-practice-project="dredger">
-<div class="work-image-single"><div class="work-image"><img src="./images/other/01.png" alt="MUSH 3D printed dredger form and structure validation model" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_dredger_title">MUSH | Dredger Validation Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_dredger_desc">A 3D printed physical model of the concept dredger, used to validate its form and structural relationships.</p></div>
-</article>
-<article class="work-item project-media" data-practice-project="cup">
-<div class="work-image-single"><div class="work-image"><img src="./images/other/02.png" alt="Smart assistant coffee cup structural validation model" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_cup_title">Smart Assistant Coffee Cup | Structural Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub"></p><p class="text-gray text-sm mt-2" data-i18n="practice_cup_desc">A physical structural model for the smart assistant coffee cup, exploring the arrangement and fit of its components.</p></div>
-</article>
-<article class="work-item project-media" data-practice-project="solar">
-<div class="work-images-scroll"><div class="work-image"><img src="./images/other/03.png" alt="Flexible solar home storage system form validation prototype" loading="lazy" decoding="async"></div>
-<div class="work-image"><img src="./images/other/09.png" alt="Solar power storage circuit validation model" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_solar_title">Flexible Solar Panels | Home Energy Storage</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub"></p><p class="text-gray text-sm mt-2" data-i18n="practice_solar_desc">Two prototypes for one home energy-storage project: a form-validation prototype using flexible solar panels, and a functional circuit-validation model for power generation and storage.</p></div>
-</article>
-<article class="work-item project-media" data-practice-project="braille">
-<div class="work-image-single"><div class="work-image"><img src="./images/other/11.png" alt="Parametric 3D printed braille chocolate molds" loading="lazy" decoding="async"></div></div>
-<div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_braille_title">Braille Chocolate | Parametric Mold</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub"></p><p class="text-gray text-sm mt-2" data-i18n="practice_braille_desc">A program converts Japanese or English input into braille and generates a parametric mold for 3D printing. Chocolate is poured into the mold and cooled to create tactile braille chocolate.</p></div>
-</article>
 </div>
 </section>
 
-                <section id="works-concept" class="portfolio-band" aria-labelledby="cover-concept" tabindex="-1" hidden>
-                    <h2 class="portfolio-band-title text-white" data-i18n="category_concept">Concept Design</h2>
+                <section id="works-mono" class="portfolio-band" aria-labelledby="works-mono-title" tabindex="-1" hidden>
+                    <h2 id="works-mono-title" class="portfolio-band-title text-white" data-i18n="category_mono">Mono Design</h2>
+                    <p class="portfolio-band-subtitle" data-i18n="category_mono_sub">Objects &amp; Prototypes</p>
                     <div class="portfolio-grid">
                     <!-- Work Item 1 -->
                     <div class="work-item">
@@ -333,10 +336,10 @@
                             </div>
                         </div>
                         <div class="work-info mt-4">
-                            <h3 class="font-medium text-white text-lg" data-i18n="work_1_title">OVO_AI Hardware Design
+                            <h3 class="font-medium text-white text-lg" data-i18n="work_1_title">OVO | AI Hardware Design
                             </h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
-                                data-i18n="work_1_sub">2024 / PRODUCT DESIGN</p>
+                                data-i18n="work_1_sub">2026 / PRODUCT DESIGN</p>
                             <p class="font-light text-gray mt-2 text-sm" data-i18n="work_1_desc">A shoulder-mounted AI
                                 work assistant that allows ultra-low voice interaction to protect privacy.</p>
                         </div>
@@ -356,15 +359,20 @@
                             </div>
                         </div>
                         <div class="work-info mt-4">
-                            <h3 class="font-medium text-white text-lg" data-i18n="work_2_title">MUSH_Slanted-Pillar
+                            <h3 class="font-medium text-white text-lg" data-i18n="work_2_title">MUSH | Slanted-Pillar
                                 Dredger</h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
-                                data-i18n="work_2_sub">2023 / INDUSTRIAL DESIGN</p>
+                                data-i18n="work_2_sub">2024 / INDUSTRIAL DESIGN</p>
                             <p class="font-light text-gray mt-2 text-sm" data-i18n="work_2_desc">Utilizes an innovative
-                                comparative stilt structure to achieve flexible mobile dredging in complex water areas.
+                                comparative stilt positioning pillar structure to achieve flexible mobile dredging in complex water areas.
                             </p>
                         </div>
                     </div>
+
+                    <article class="work-item project-media" data-practice-project="dredger">
+                        <div class="work-image-single"><div class="work-image"><img src="./images/other/01.png" alt="MUSH 3D printed dredger form and structure validation model" loading="lazy" decoding="async"></div></div>
+                        <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_dredger_title">MUSH | Dredger Validation Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_dredger_desc">A 3D printed physical model of the concept dredger, used to validate its form and structural relationships.</p></div>
+                    </article>
 
                     <!-- Work Item 3 -->
                     <div class="work-item">
@@ -380,19 +388,35 @@
                             </div>
                         </div>
                         <div class="work-info mt-4">
-                            <h3 class="font-medium text-white text-lg" data-i18n="work_3_title">MA_Linked Vehicle Design
+                            <h3 class="font-medium text-white text-lg" data-i18n="work_3_title">MA | Linked Vehicle Design
                             </h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
-                                data-i18n="work_3_sub">2022 / TRANSPORTATION DESIGN</p>
+                                data-i18n="work_3_sub">2025 / TRANSPORTATION DESIGN</p>
                             <p class="font-light text-gray mt-2 text-sm" data-i18n="work_3_desc">Simulates a clip-like
                                 linking mechanism to enable the towing and connection of multiple utility vehicles.</p>
                         </div>
                     </div>
 
+                    <article class="work-item project-media" data-practice-project="business-card">
+                        <div class="work-images-scroll"><div class="work-image"><img src="./images/practice/business-card.jpg" alt="First-generation 3D printed personal business card with embedded NFC tag" loading="lazy" decoding="async"></div>
+                        <div class="work-image"><img src="./images/practice/business-card-nfc.jpg" alt="Phone touching the NFC business card to open the personal website" loading="lazy" decoding="async"></div></div>
+                        <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_card_title">First-generation NFC Business Card</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_card_sub">PRODUCT DESIGN / PHYSICAL-DIGITAL INTERACTION</p><p class="text-gray text-sm mt-2" data-i18n="practice_card_desc">A 3D printed personal business card with an embedded NFC tag. Touching it with a compatible phone opens the personal website. Original card and interaction photographs from the TAKI portfolio.</p></div>
+                    </article>
+                    <article class="work-item project-media" data-practice-project="cup">
+                        <div class="work-image-single"><div class="work-image"><img src="./images/other/02.png" alt="Smart assistant coffee cup structural validation model" loading="lazy" decoding="async"></div></div>
+                        <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_cup_title">Smart Assistant Coffee Cup | Structural Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_cup_desc">A physical structural model for the smart assistant coffee cup, exploring the arrangement and fit of its components.</p></div>
+                    </article>
+                    <article class="work-item project-media" data-practice-project="solar">
+                        <div class="work-images-scroll"><div class="work-image"><img src="./images/other/03.png" alt="Flexible solar home storage system form validation prototype" loading="lazy" decoding="async"></div>
+                        <div class="work-image"><img src="./images/other/09.png" alt="Solar power storage circuit validation model" loading="lazy" decoding="async"></div></div>
+                        <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_solar_title">Flexible Solar Panels | Home Energy Storage</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_solar_desc">Two prototypes for one home energy-storage project: a form-validation prototype using flexible solar panels, and a functional circuit-validation model for power generation and storage.</p></div>
+                    </article>
+                    <article class="work-item project-media" data-practice-project="braille">
+                        <div class="work-image-single"><div class="work-image"><img src="./images/other/11.png" alt="Parametric 3D printed braille chocolate molds" loading="lazy" decoding="async"></div></div>
+                        <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_braille_title">Braille Chocolate | Parametric Mold</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_braille_desc">A program converts Japanese or English input into braille and generates a parametric mold for 3D printing. Chocolate is poured into the mold and cooled to create tactile braille chocolate.</p></div>
+                    </article>
 
-                    </div>
-                    <div class="portfolio-grid">
-                    <!-- Work Item 4 (Other Works Mini Gallery) -->
+                    <!-- Design Archive -->
                     <div class="work-item">
                         <div class="work-images-grid-scroll">
                             <!-- Column 1 -->
@@ -442,25 +466,21 @@
                             </div>
                         </div>
                         <div class="work-info mt-4">
-                            <h3 class="font-medium text-white text-lg" data-i18n="work_4_title">Other Works</h3>
+                            <h3 class="font-medium text-white text-lg" data-i18n="work_4_title">Design Archive</h3>
                             <p class="text-xs text-dark-gray uppercase tracking-widest mt-1 mb-2 font-medium"
-                                data-i18n="work_4_sub">VARIOUS / DESIGN EXPLORATIONS</p>
-                            <p class="font-light text-gray mt-2 text-sm mb-6" data-i18n="work_4_desc">Selected rapid
-                                prototypes, graphic experiments, and side projects.</p>
+                                data-i18n="work_4_sub">PRODUCT / GRAPHICS / INTERFACES</p>
+                            <p class="font-light text-gray mt-2 text-sm" data-i18n="work_4_desc">A selection of smaller designs and visual studies from the existing portfolio.</p>
 
                             <!-- PDF Portfolio Link Viewer Button with Cover -->
-                            <a href="viewer.html" target="_blank" class="hover-opacity"
-                                style="display: block; border-top: 1px solid var(--color-border); padding-top: 1.25rem; text-decoration: none; margin-top: 1rem;">
+                            <a href="viewer.html" target="_blank" rel="noopener noreferrer" class="portfolio-pdf-link hover-opacity">
 
                                 <!-- Landscape A4 Cover Preview -->
-                                <div class="portfolio-cover bg-dark-gray"
-                                    style="width: 100%; aspect-ratio: 297/210; background-image: url('./images/other/封面.png'); background-size: cover; background-position: center; border: 1px solid var(--color-border); margin-bottom: 1.5rem;">
-                                </div>
+                                <img class="portfolio-cover" src="./images/other/封面.png" alt="" loading="lazy">
 
-                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div class="portfolio-pdf-action">
                                     <span class="font-medium text-white text-md tracking-wider"
                                         data-i18n="view_pdf_btn">VIEW FULL PORTFOLIO (PDF)</span>
-                                    <svg class="text-white" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    <svg aria-hidden="true" class="text-white" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
                                         stroke-linejoin="round">
                                         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -476,38 +496,34 @@
             </div>
         </section>
             <!-- 4. Hobbies -->
-            <section id="hobbies" class="section pt-section pb-section" style="margin-top: 4rem;">
+            <section id="hobbies" class="section pt-section pb-section">
                 <div class="container reveal">
                     <p class="section-label text-dark-gray mb-8" data-i18n="nav_hobbies">Hobbies</p>
 
                     <!-- Travel Module -->
-                    <div class="hobby-item reveal-item" style="margin-bottom: 3rem;">
+                    <div class="hobby-item reveal-item">
                         <h3 class="font-medium text-white text-xl" data-i18n="hobbies_travel">Travel</h3>
                         <p class="font-light text-gray mt-2 text-md leading-relaxed mb-6"
-                            data-i18n="hobbies_travel_desc">Counting my exploration days in Japan.</p>
+                            data-i18n="hobbies_travel_desc">Stimulating creativity with unfamiliar sights.</p>
 
-                        <div class="travel-stats"
-                            style="display: flex; gap: 6rem; align-items: flex-end; margin-top: 1.5rem;">
+                        <div class="travel-stats">
                             <div class="stat-box">
-                                <div class="stat-number text-white font-light" id="days-counter"
-                                    style="font-size: 3rem; line-height: 1;">0</div>
+                                <div class="stat-number text-white font-light" id="days-counter">0</div>
                                 <div class="text-xs text-dark-gray uppercase tracking-widest mt-2 font-medium"
                                     data-i18n="days_label">DAYS IN JAPAN</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-number text-white font-light" style="font-size: 3rem; line-height: 1;">
-                                    210</div>
+                                <div class="stat-number text-white font-light">210</div>
                                 <div class="text-xs text-dark-gray uppercase tracking-widest mt-2 font-medium"
                                     data-i18n="places_label">LOCATIONS VISITED</div>
                             </div>
                         </div>
 
                         <!-- Embedded Google My Maps -->
-                        <div class="gmap-container mt-8"
-                            style="width: 100%; height: 400px; border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; margin-top: 3rem;">
+                        <div class="gmap-container mt-8">
                             <iframe
                                 src="https://www.google.com/maps/d/embed?mid=1VFt0wqNE7-xdLqjp3CtjP8tYrksul0E&ehbc=2E312F&hl=en"
-                                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                                title="Exploration Map" data-i18n-title="gmap_title" allowfullscreen loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"></iframe>
                         </div>
                     </div>
@@ -516,31 +532,19 @@
                     <div class="hobby-item reveal-item">
                         <h3 class="font-medium text-white text-xl" data-i18n="hobbies_photo">Photography</h3>
                         <p class="font-light text-gray mt-2 text-md leading-relaxed mb-8"
-                            data-i18n="hobbies_photo_desc">Capturing moments of structure and void.</p>
+                            data-i18n="hobbies_photo_desc">Capturing asynchronous messages left by others.</p>
 
                         <!-- Dynamic Instagram Feed via Behold JSON -->
                         <div id="behold-feed" class="photo-wall"></div>
 
                         <!-- Photographic Placeholder Wall (Restored) -->
-                        <div class="photo-wall">
-                            <div class="photo-item placeholder-image bg-dark-gray"
-                                style="aspect-ratio: 3/4; background-image: url('./images/photography/01.png'); background-size: cover; background-position: center;">
-                            </div>
-                            <div class="photo-item placeholder-image bg-medium-gray"
-                                style="aspect-ratio: 4/3; background-image: url('./images/photography/02.png'); background-size: cover; background-position: center;">
-                            </div>
-                            <div class="photo-item placeholder-image bg-gray"
-                                style="aspect-ratio: 1/1; background-image: url('./images/photography/03.png'); background-size: cover; background-position: center;">
-                            </div>
-                            <div class="photo-item placeholder-image bg-dark-gray"
-                                style="aspect-ratio: 16/9; background-image: url('./images/photography/04.png'); background-size: cover; background-position: center;">
-                            </div>
-                            <div class="photo-item placeholder-image bg-medium-gray"
-                                style="aspect-ratio: 3/4; background-image: url('./images/photography/05.png'); background-size: cover; background-position: center;">
-                            </div>
-                            <div class="photo-item placeholder-image bg-gray"
-                                style="aspect-ratio: 4/5; background-image: url('./images/photography/06.png'); background-size: cover; background-position: center;">
-                            </div>
+                        <div class="photo-wall photo-wall-static">
+                            <img class="photo-item photo-portrait bg-dark-gray" src="./images/photography/01.png" alt="" loading="lazy">
+                            <img class="photo-item photo-landscape bg-medium-gray" src="./images/photography/02.png" alt="" loading="lazy">
+                            <img class="photo-item photo-square bg-gray" src="./images/photography/03.png" alt="" loading="lazy">
+                            <img class="photo-item photo-wide bg-dark-gray" src="./images/photography/04.png" alt="" loading="lazy">
+                            <img class="photo-item photo-portrait bg-medium-gray" src="./images/photography/05.png" alt="" loading="lazy">
+                            <img class="photo-item photo-tall bg-gray" src="./images/photography/06.png" alt="" loading="lazy">
                         </div>
                     </div>
                 </div>
@@ -550,9 +554,8 @@
             <section id="contact" class="section pt-section pb-section">
                 <div class="container reveal">
                     <p class="section-label text-dark-gray mb-8" data-i18n="nav_contact">Contact</p>
-                    <h2 class="text-white text-3xl font-light mb-2" data-i18n="contact_title">Let's connect.</h2>
-                    <p class="text-gray mb-12 font-light" data-i18n="contact_desc">Currently available for freelance
-                        projects.</p>
+                    <h2 class="text-white text-3xl font-light mb-2" data-i18n="contact_title">Connect with Me</h2>
+                    <p class="contact-description text-gray font-light" data-i18n="contact_desc">Currently open for various design-related inquiries :)</p>
 
                     <div class="contact-links block-links">
                         <div class="contact-row border-top-bottom">
@@ -561,7 +564,7 @@
                             <a href="mailto:xps9630@gmail.com"
                                 class="text-white font-medium hover-opacity">xps9630@gmail.com</a>
                         </div>
-                        <div class="contact-row border-bottom flex-column-mobile">
+                        <div class="contact-row border-bottom">
                             <span class="text-dark-gray text-sm uppercase tracking-wide"
                                 data-i18n="social_label">Social</span>
                             <div class="social-links-groups">
@@ -572,20 +575,20 @@
                                     <a href="https://www.linkedin.com/in/%E5%B9%B3%E6%88%90-%E7%8E%8B-4872352b3/"
                                         target="_blank" rel="noopener noreferrer"
                                         class="text-white font-medium hover-opacity">LinkedIn</a>
-                                    <div class="text-white font-medium qr-trigger hover-opacity"
-                                        style="cursor: pointer;" data-qr="./images/QR1.png" data-id="WeChat ID: cerony">
+                                    <button type="button" class="text-white font-medium social-modal-trigger hover-opacity"
+                                        aria-haspopup="dialog" aria-controls="qr-modal" data-qr="./images/QR1.png" data-id="WeChat ID: cerony">
                                         WeChat
-                                    </div>
+                                    </button>
                                 </div>
-                                <div class="social-links" style="margin-top: 0.75rem;">
+                                <div class="social-links">
                                     <a href="https://www.instagram.com/city_signage" target="_blank"
                                         rel="noopener noreferrer"
                                         class="text-white font-medium hover-opacity">Instagram</a>
-                                    <div class="text-white font-medium qr-trigger hover-opacity"
-                                        style="cursor: pointer;" data-qr="./images/QR2.jpg"
+                                    <button type="button" class="text-white font-medium social-modal-trigger hover-opacity"
+                                        aria-haspopup="dialog" aria-controls="qr-modal" data-qr="./images/QR2.jpg"
                                         data-id="Red ID: 6114500318">
-                                        <span data-i18n="social_red">RED (小红书)</span>
-                                    </div>
+                                        <span data-i18n="social_red">RED NOTE</span>
+                                    </button>
                                     <a href="https://youtube.com/@cerony-m4b?si=LZ4Fb85SfpcDNq2I" target="_blank"
                                         rel="noopener noreferrer"
                                         class="text-white font-medium hover-opacity">YouTube</a>
@@ -596,30 +599,29 @@
                 </div>
             </section>
     </main>
-    <div id="detail-pages" hidden>
+    <main id="detail-pages" hidden>
         <div class="container">
             <a id="detail-back" href="#portfolio"><span aria-hidden="true">&larr;</span> <span data-i18n="detail_back">Back</span></a>
-            <section id="research-detail" class="portfolio-band" tabindex="-1" hidden></section>
+            <section id="research-detail" class="portfolio-band" aria-labelledby="research-detail-title" tabindex="-1" hidden></section>
         </div>
-    </div>
+    </main>
 
     <!-- QR Full Screen Modal -->
-    <div id="qr-modal" class="qr-modal">
+    <dialog id="qr-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
         <div class="qr-modal-content">
-            <button class="qr-close" id="qr-close">&times;</button>
-            <img id="qr-modal-img" class="qr-modal-img" src="" alt="QR Code">
-            <div id="qr-modal-text" class="text-white font-medium text-center mt-4 tracking-wide"
-                style="font-size: 0.95rem; user-select: text;"></div>
+            <button type="button" class="qr-close" id="qr-close" aria-label="Close QR code" data-i18n-label="qr_close_label" autofocus>&times;</button>
+            <img id="qr-modal-img" class="qr-modal-img" alt="QR Code">
+            <h2 id="qr-title" class="text-white font-medium text-center mt-4"></h2>
         </div>
-    </div>
+    </dialog>
 
     <footer class="footer text-center py-8">
         <p class="text-dark-gray text-xs font-light tracking-wide">&copy; 2026 HEISEI DESIGN. All rights reserved.</p>
     </footer>
 
-    <script src="portfolio-translations.js?v=20261011.7"></script>
-    <script src="portfolio-gallery.js?v=20261011.7"></script>
-    <script src="script.js?v=20261011.7"></script>
+    <script src="portfolio-translations.js?v=20261204.1"></script>
+    <script src="portfolio-gallery.js?v=20261204.1"></script>
+    <script src="script.js?v=20261204.1"></script>
 </body>
 
 </html>

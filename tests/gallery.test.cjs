@@ -1,0 +1,366 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM, VirtualConsole} = require('jsdom');
+const root = path.resolve(__dirname, '..');
+
+test('current Myriorama and portrait Memories screens replace early screenshots', () => {
+    const {window, document} = setup('#works-koto');
+    const memories = document.querySelector('[data-practice-project="moving-memories"]');
+    assert.ok(memories.querySelectorAll('.phone-gallery img').length >= 7);
+    for (const image of memories.querySelectorAll('.phone-gallery img')) {
+        assert.match(image.getAttribute('src'), /memories-[a-z]+-en\.jpg$/);
+    }
+    assert.ok(memories.querySelector('img[src="./images/practice/memories-system.jpg"]'));
+    assert.equal(memories.querySelectorAll('img[src*="moving-memories-board"]').length, 0);
+    const montage = document.querySelector('[data-practice-project="montage"]');
+    assert.ok(montage.querySelector('img[src="./images/practice/myriorama-analysis-ja.jpg"]'));
+    assert.equal(document.querySelectorAll('img[src*="montage-review.png"], img[src*="montage-story.png"]').length, 0);
+    for (const locale of ['en', 'zh', 'ja']) {
+        assert.match(window.translations[locale].practice_montage_title, /Myriorama/);
+    }
+    const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    assert.match(css, /\.project-media \.phone-gallery \.work-image\s*\{[^}]*aspect-ratio:\s*390\s*\/\s*844/);
+    window.close();
+});
+
+test('image letterboxing follows dark and light themes without cropping originals', () => {
+    const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    assert.match(css, /:root\s*\{[^}]*--project-image-bg:\s*#000000;/);
+    assert.match(css, /body\.light-mode\s*\{[^}]*--project-image-bg:\s*#ffffff;/);
+    assert.match(css, /\.category-cover img,\s*\.research-cover img\s*\{[^}]*background:\s*var\(--project-image-bg\)/);
+    assert.match(css, /\.project-media \.work-image\s*\{[^}]*background:\s*var\(--project-image-bg\)/);
+    assert.match(css, /\.project-media \.work-image img\s*\{[^}]*object-fit:\s*contain/);
+});
+
+function setup(hash = '', {full = false, reduced = false, canvasContext = null} = {}) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
+        url: 'https://portfolio.test/' + hash, runScripts: 'outside-only'
+    });
+    const {window} = dom;
+    const scrolls = [];
+    const destinations = [];
+    window.scrollTo = (...args) => scrolls.push(args);
+    window.HTMLElement.prototype.scrollIntoView = function () { destinations.push(this.id); };
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () {
+        this.open = false;
+        this.dispatchEvent(new window.Event('close'));
+    };
+    window.eval(fs.readFileSync(path.join(root, 'portfolio-translations.js'), 'utf8') +
+        '\nwindow.translations = portfolioTranslations;');
+    const script = path.join(root, 'portfolio-gallery.js');
+    assert.ok(fs.existsSync(script), 'Gallery controller exists');
+    window.eval(fs.readFileSync(script, 'utf8'));
+    if (full) {
+        window.HTMLCanvasElement.prototype.getContext = () => canvasContext;
+        window.requestAnimationFrame = () => 1;
+        window.fetch = async () => ({json: async () => ({posts: []})});
+        window.matchMedia = () => ({matches: reduced});
+        window.eval(fs.readFileSync(path.join(root, 'script.js'), 'utf8'));
+    }
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    return {window, document: window.document, scrolls, destinations};
+}
+
+test('home shows four covers, no research details; cover opens second layer', () => {
+    const {window, document} = setup();
+    const panels = [...document.querySelectorAll('.portfolio-band')];
+    assert.equal(panels.filter(p => !p.hidden).length, 0);
+    assert.equal(document.querySelectorAll('#portfolio .category-cover').length, 4);
+    assert.equal(document.querySelectorAll('#research img').length, 1);
+    assert.equal(document.querySelectorAll('#research p').length, 1);
+    for (const cover of document.querySelectorAll('.category-cover')) {
+        cover.click();
+        assert.equal(panels.filter(p => !p.hidden).length, 1);
+        assert.equal(document.getElementById(cover.hash.slice(1)).hidden, false);
+        assert.equal(document.getElementById('home-page').hidden, true);
+        assert.equal(document.getElementById('detail-pages').hidden, false);
+        document.getElementById('detail-back').click();
+        assert.equal(document.getElementById('home-page').hidden, false);
+        assert.equal(document.getElementById('detail-pages').hidden, true);
+    }
+    window.close();
+});
+
+test('research and category hash links open only the requested detail page', () => {
+    const {window, document} = setup('#works-lab');
+    assert.equal(document.getElementById('works-lab').hidden, false);
+    document.getElementById('detail-back').click();
+    document.getElementById('research-cover').click();
+    assert.equal(document.getElementById('research-detail').hidden, false);
+    assert.ok(document.querySelector('#research-detail [data-i18n="research_main_desc"]'));
+    assert.equal(document.getElementById('works-lab').hidden, true);
+    window.location.hash = '#works-aws';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    assert.equal(document.getElementById('works-aws').hidden, false);
+    window.close();
+});
+
+test('AWS second layer directly shows both projects and descriptions', () => {
+    const {window, document} = setup('#works-aws');
+    assert.equal(document.querySelectorAll('#works-aws .aws-project').length, 2);
+    assert.ok(document.querySelector('#works-aws [data-i18n="aws_shirt_desc"]'));
+    assert.ok(document.querySelector('#works-aws [data-i18n="aws_bag_desc"]'));
+    assert.equal(document.getElementById('project-dialog'), null);
+    window.close();
+});
+
+test('lab has development, operations and member shirts with shared image tracks', () => {
+    const {window, document} = setup('#works-lab');
+    assert.equal(document.querySelectorAll('#works-lab .work-item').length, 3);
+    assert.equal(document.querySelectorAll('#works-lab .work-images-scroll').length, 3);
+    assert.equal(document.querySelector('#cover-lab img').getAttribute('src'), './images/lab/logo.png');
+    assert.ok(document.querySelector('#works-lab [data-i18n="lab_ops_flow"]'));
+    window.close();
+});
+
+test('Koto contains experiences and Mono keeps both MUSH projects adjacent', () => {
+    const {window, document} = setup('#works-koto');
+    const projects = (panel) => [...document.querySelectorAll(`#works-${panel} .work-item`)].map(
+        item => item.dataset.practiceProject || item.querySelector('h3').dataset.i18n);
+    assert.deepEqual(projects('koto'), ['montage', 'amino-ar', 'moving-memories']);
+    assert.deepEqual(projects('mono'), ['work_1_title', 'work_2_title', 'dredger', 'work_3_title',
+        'business-card', 'cup', 'solar', 'braille', 'work_4_title']);
+    for (const id of ['montage', 'amino-ar', 'moving-memories', 'business-card', 'dredger']) {
+        assert.ok(document.querySelector(`[data-practice-project="${id}"] img`));
+    }
+    assert.ok(document.querySelector('[data-lab-project="operations"] img[src="./images/taki/page-07.jpg"]'));
+    for (const n of ['01', '02', '03', '09', '11']) {
+        const src = './images/other/' + n + '.png';
+        assert.equal(document.querySelectorAll('#works-mono img[src="' + src + '"]').length, 1);
+        assert.equal(document.querySelectorAll('#works-koto img[src="' + src + '"]').length, 0);
+    }
+    assert.equal(document.querySelectorAll('#works-mono .work-images-grid-scroll img').length, 13);
+    for (const subtitle of document.querySelectorAll('#works-mono [data-i18n="practice_model_sub"]')) {
+        assert.equal(subtitle.textContent, 'PHYSICAL PROTOTYPE / DESIGN VALIDATION');
+    }
+    assert.equal(document.querySelector('#profile-identity h2').textContent, '王平成');
+    window.close();
+});
+
+test('AWS shirt separates front and side, bag uses only the selected variation', () => {
+    const {window, document} = setup('#works-aws');
+    assert.equal(document.querySelectorAll('[data-aws-project="shirt"] .work-images-scroll img').length, 2);
+    assert.equal(document.querySelectorAll('[data-aws-project="bag"] img').length, 1);
+    assert.equal(document.querySelector('[data-aws-project="bag"] img').getAttribute('src'), './images/aws/bag-main.jpg');
+    window.close();
+});
+
+test('concept projects retain their original scrolling layout, not gallery tiles', () => {
+    const {window, document} = setup('#works-mono');
+    assert.equal(document.querySelectorAll('#works-mono .project-tile').length, 0);
+    const tracks = document.querySelectorAll('#works-mono .work-item:not(.project-media) .work-images-scroll');
+    assert.equal(tracks.length, 3);
+    for (const [i, track] of [...tracks].entries()) {
+        assert.deepEqual([...track.querySelectorAll('img')].map(img => img.getAttribute('src')),
+            ['01', '02', '03'].map(n => `./images/work${i + 1}/${n}.png`));
+    }
+    window.close();
+});
+
+test('return to home restores focus to the selected cover', () => {
+    const {window, document} = setup();
+    const cover = document.getElementById('cover-aws');
+    cover.click();
+    document.getElementById('detail-back').click();
+    assert.equal(document.activeElement, cover);
+    window.close();
+});
+
+test('covers use requested order and role subtitles, archive belongs to Mono Design', () => {
+    const {window, document} = setup();
+    assert.deepEqual([...document.querySelectorAll('.category-cover')].map(a => a.id),
+        ['cover-koto', 'cover-mono', 'cover-lab', 'cover-aws']);
+    assert.ok(document.querySelector('#cover-lab [data-i18n="category_lab_sub"]'));
+    assert.ok(document.querySelector('#cover-aws [data-i18n="category_aws_sub"]'));
+    assert.ok(document.querySelector('#research-cover [data-i18n="research_open"]'));
+    assert.equal(document.querySelector('#cover-koto img').getAttribute('src'), './images/practice/myriorama-analysis-ja.jpg');
+    assert.equal(document.querySelector('#cover-mono img').getAttribute('src'), './images/work1/01.png');
+    assert.ok(document.querySelector('#works-mono a[href="viewer.html"]'));
+    assert.equal(document.querySelector('#works-koto a[href="viewer.html"]'), null);
+    window.close();
+});
+
+test('legacy hashes resolve to the new panels', () => {
+    for (const [oldHash, panel] of [['#works-everyday', 'works-koto'], ['#works-concept', 'works-mono']]) {
+        const {window, document} = setup(oldHash);
+        assert.equal(document.querySelector('#detail-pages .portfolio-band:not([hidden])').id, panel);
+        window.close();
+    }
+});
+
+test('only a return to the originating list restores its focus and scroll', () => {
+    const {window, document, scrolls, destinations} = setup('#portfolio');
+    const cover = document.getElementById('cover-mono');
+    window.scrollY = 412;
+    cover.click();
+    document.getElementById('detail-back').click();
+    assert.equal(document.activeElement, cover);
+    assert.deepEqual(scrolls.at(-1), [0, 412]);
+
+    cover.click();
+    window.location.hash = '#activities';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    assert.equal(document.getElementById('home-page').hidden, false);
+    assert.notEqual(document.activeElement, cover);
+    assert.equal(destinations.at(-1), 'activities');
+    assert.deepEqual(scrolls.at(-1), [0, 0]);
+    window.location.hash = '#portfolio';
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+    assert.equal(destinations.at(-1), 'portfolio');
+    assert.notEqual(document.activeElement, cover);
+    window.close();
+});
+
+test('browser Back and Forward retain the originating cover and list position', async () => {
+    const {window, document, scrolls} = setup('#portfolio');
+    const cover = document.getElementById('cover-mono');
+    const traverse = direction => new Promise(resolve => {
+        window.addEventListener('popstate', resolve, {once: true});
+        window.history[direction]();
+    });
+    window.scrollY = 777;
+    cover.click();
+    await traverse('back');
+    assert.equal(document.activeElement, cover);
+    await traverse('forward');
+    assert.equal(document.activeElement.id, 'works-mono');
+    await traverse('back');
+    assert.equal(document.activeElement, cover);
+    assert.deepEqual(scrolls.at(-1), [0, 777]);
+    window.close();
+});
+
+test('QR dialog closes with Escape and restores trigger focus', () => {
+    const {window, document} = setup('', {full: true, reduced: true});
+    const trigger = document.querySelector('.social-modal-trigger');
+    const dialog = document.getElementById('qr-modal');
+    trigger.click();
+    assert.equal(dialog.open, true);
+    assert.equal(document.activeElement.id, 'qr-close');
+    assert.equal(dialog.getAttribute('aria-labelledby'), 'qr-title');
+    assert.ok(document.getElementById('qr-title').textContent.includes('WeChat'));
+    document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', {
+        key: 'Escape', bubbles: true, cancelable: true
+    }));
+    assert.equal(dialog.open, false);
+    assert.equal(document.activeElement, trigger);
+    window.close();
+});
+
+test('missing canvas context and IntersectionObserver do not block content or controls', () => {
+    const {window, document} = setup('', {full: true});
+    assert.ok(document.querySelector('#about .reveal.visible'));
+    assert.ok(document.querySelector('#activities .reveal.visible'));
+    assert.ok(document.querySelector('#hobbies .reveal-item.visible'));
+    const bodyWasLight = document.body.classList.contains('light-mode');
+    document.getElementById('theme-toggle').click();
+    assert.notEqual(document.body.classList.contains('light-mode'), bodyWasLight);
+    window.close();
+});
+
+test('rapid language switches replace the pending translation without flashing an earlier choice', () => {
+    const {window, document} = setup('', {full: true});
+    const pending = new Map();
+    let next = 0;
+    window.setTimeout = callback => {
+        pending.set(++next, callback);
+        return next;
+    };
+    window.clearTimeout = id => pending.delete(id);
+    document.querySelector('[data-lang="zh"]').click();
+    document.querySelector('[data-lang="en"]').click();
+    assert.equal(pending.size, 1);
+    for (const callback of pending.values()) callback();
+    assert.equal(document.documentElement.lang, 'en');
+    assert.equal(document.querySelector('#activities-title').textContent, 'Ongoing Activities');
+    assert.equal(document.querySelectorAll('.translation-fading').length, 0);
+    assert.equal(document.querySelector('[data-lang="en"]').getAttribute('aria-pressed'), 'true');
+    window.close();
+});
+
+test('canvas skips the contact wave behind a detail view', () => {
+    for (const [hash, expected] of [['', 160], ['#works-mono', 80]]) {
+        let strokes = 0;
+        const canvasContext = new Proxy({}, {
+            get: (_, key) => key === 'stroke' ? () => { strokes++; } : () => {}
+        });
+        const {window} = setup(hash, {full: true, canvasContext});
+        assert.equal(strokes, expected);
+        window.close();
+    }
+});
+
+test('PDF viewer ignores keyboard navigation while PDF.js is loading', () => {
+    const errors = [];
+    const console = new VirtualConsole();
+    console.on('jsdomError', error => errors.push(error));
+    const {window} = new JSDOM(fs.readFileSync(path.join(root, 'viewer.html'), 'utf8'), {
+        url: 'https://portfolio.test/viewer.html', runScripts: 'outside-only', virtualConsole: console
+    });
+    window.HTMLCanvasElement.prototype.getContext = () => ({});
+    window.pdfjsLib = {GlobalWorkerOptions: {}, getDocument: () => ({promise: new Promise(() => {})})};
+    window.eval(window.document.querySelector('script:not([src])').textContent);
+    for (const key of ['ArrowRight', 'ArrowLeft', ' ']) {
+        window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', {key, bubbles: true}));
+    }
+    assert.deepEqual(errors, []);
+    assert.equal(window.document.getElementById('page-num').textContent, '');
+    window.close();
+});
+
+for (const width of [1280, 390]) {
+test(`gallery integrates with language and scrolling at ${width}px`, () => {
+    const errors = [];
+    const console = new VirtualConsole();
+    console.on('jsdomError', error => errors.push(error));
+    const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
+        url: 'https://portfolio.test/#works-aws', runScripts: 'outside-only',
+        virtualConsole: console
+    });
+    const {window} = dom;
+    window.innerWidth = width;
+    window.scrollTo = () => {};
+    window.setTimeout = callback => { callback(); return 1; };
+    window.requestAnimationFrame = () => 1;
+    window.IntersectionObserver = class { observe() {} };
+    window.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, {
+        get: () => () => {}, set: () => true
+    });
+    window.fetch = async () => ({json: async () => ({posts: []})});
+    Object.defineProperty(window.HTMLElement.prototype, 'scrollWidth', {
+        get() { return this.closest('.portfolio-band')?.hidden ? 0 : 2400; }
+    });
+    Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', {
+        get() { return this.closest('.portfolio-band')?.hidden ? 0 : 800; }
+    });
+    Object.defineProperty(window.HTMLElement.prototype, 'offsetHeight', {get() { return 400; }});
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.eval(['portfolio-translations.js', 'portfolio-gallery.js', 'script.js']
+        .map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    assert.deepEqual(errors, []);
+    assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 1);
+    window.document.querySelector('.lang-btn[data-lang="zh"]').click();
+    assert.equal(window.document.querySelector('#works-aws [data-i18n="aws_shirt_title"]').textContent, 'UG | 社区 T 恤');
+    window.document.querySelector('[href="#works-koto"]').click();
+    assert.equal(window.document.querySelectorAll('#works-koto .work-item-spacer').length, 2);
+    window.document.querySelector('[href="#works-mono"]').click();
+    assert.equal(window.document.querySelectorAll('#works-mono .work-item-spacer').length, 6);
+    assert.equal(window.document.querySelectorAll('#works-mono .hijack-track').length, 6);
+    window.dispatchEvent(new window.Event('scroll'));
+    assert.match(window.document.querySelector('#works-mono .work-images-scroll').style.transform, /translateX/);
+    window.document.querySelector('[href="#works-aws"]').click();
+    assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 1);
+    assert.equal(window.document.querySelectorAll('.hijack-track').length, 1);
+    window.document.querySelector('[href="#works-lab"]').click();
+    assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 3);
+    window.document.querySelector('#detail-back').click();
+    assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 0);
+    assert.equal(window.document.querySelectorAll('.hijack-track').length, 0);
+    assert.equal(window.document.querySelector('#works-aws [data-i18n="aws_shirt_title"]').textContent, 'UG | 社区 T 恤');
+    window.close();
+});
+}
