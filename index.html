@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HEISEI'S PAGE</title>
-    <meta name="portfolio-version" content="20261218.1">
+    <meta name="portfolio-version" content="20261218.3">
     <!-- Favicon (Red Knot Logo) -->
     <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261218.1">
+    <link rel="stylesheet" href="style.css?v=20261218.3">
 </head>
 
 <body class="light-mode">
@@ -221,37 +221,85 @@
         <section id="portfolio" class="section pt-section pb-section">
             <div class="container">
                 <p class="section-label text-dark-gray mb-8" data-i18n="portfolio_title">Design Works</p>
-                <div class="category-cover-grid">
-                    <a id="cover-lab" class="category-cover" href="#works-lab">
-                        <span class="cover-media">
-                            <img src="./images/lab/cover.jpg" alt="SoDesLab" loading="lazy">
-                            <span class="cover-badge" aria-hidden="true"><img src="./images/badges/sodeslab.png" alt=""></span>
-                        </span>
-                        <span data-i18n="category_lab">SoDesLab</span>
-                        <small data-i18n="category_lab_sub">Website Operations / Merchandise Development</small>
+                <div class="portfolio-wall-grid">
+                    <a class="work-tile" id="tile-lab-web" href="#work-lab-web" data-category="lab"
+                        aria-label="SoDesLab | Website Development" data-i18n-label="lab_web_title">
+                        <span class="work-tile-frame"><img src="./images/lab/cover.jpg" alt="SoDesLab website" loading="lazy"></span>
+                        <span class="work-badge" aria-hidden="true"><img src="./images/badges/sodeslab.png" alt=""></span>
                     </a>
-                    <a id="cover-museum" class="category-cover" href="#works-museum">
-                        <span class="cover-media">
-                            <img src="./images/museum/mushi-free.jpg" alt="Insect Concert in free play mode" loading="lazy">
-                            <span class="cover-badge" aria-hidden="true"><img src="./images/badges/kagakukan.svg" alt=""></span>
-                        </span>
-                        <span data-i18n="category_museum">Fukuoka City Science Museum</span>
-                        <small data-i18n="category_museum_sub">Interactive Learning / Web &amp; AR</small>
+                    <a class="work-tile" id="tile-lab-plog" href="#work-lab-plog" data-category="lab"
+                        aria-label="SoDesLab | Lab P-log" data-i18n-label="lab_ops_title">
+                        <span class="work-tile-frame"><img src="./images/lab/plog-wall.jpg" alt="Lab P-log photo wall" loading="lazy"></span>
+                        <span class="work-badge" aria-hidden="true"><img src="./images/badges/sodeslab.png" alt=""></span>
                     </a>
-                    <a id="cover-aws" class="category-cover" href="#works-aws">
-                        <span class="cover-media">
-                            <img src="./images/aws/shirt-front.jpg" alt="UG community T-shirt" loading="lazy">
-                            <span class="cover-badge cover-badge--wide" aria-hidden="true"><img src="./images/badges/aws.svg" alt=""></span>
-                        </span>
-                        <span data-i18n="category_aws">Amazon Web Service User Group</span>
-                        <small data-i18n="category_aws_sub">Merchandise Development</small>
+                    <a class="work-tile" id="tile-lab-shirts" href="#work-lab-shirts" data-category="lab"
+                        aria-label="SoDesLab | Member T-shirts" data-i18n-label="lab_shirt_title">
+                        <span class="work-tile-frame"><img src="./images/lab/shirt-front.jpg" alt="SoDesLab member T-shirt" loading="lazy"></span>
+                        <span class="work-badge" aria-hidden="true"><img src="./images/badges/sodeslab.png" alt=""></span>
                     </a>
-                    <a id="cover-student" class="category-cover" href="#works-student">
-                        <span class="cover-media">
-                            <img src="./images/work1/01.png" alt="OVO AI hardware design" loading="lazy">
-                        </span>
-                        <span data-i18n="category_student">Student Works</span>
-                        <small data-i18n="category_student_sub">Product, Interaction &amp; Prototypes</small>
+                    <a class="work-tile" id="tile-museum-insect" href="#work-museum-insect" data-category="museum"
+                        aria-label="Insect Concert | Bug Sound Music Game" data-i18n-label="museum_mushi_title">
+                        <span class="work-tile-frame"><img src="./images/museum/mushi-free.jpg" alt="Insect Concert in free play mode" loading="lazy"></span>
+                        <span class="work-badge" aria-hidden="true"><img src="./images/badges/kagakukan.svg" alt=""></span>
+                    </a>
+                    <a class="work-tile" id="tile-museum-amino" href="#work-museum-amino" data-category="museum"
+                        aria-label="Amino Atlas | Flower-ball AR" data-i18n-label="practice_amino_title">
+                        <span class="work-tile-frame"><img src="./images/practice/amino-home.jpg" alt="Amino Atlas home screen" loading="lazy"></span>
+                        <span class="work-badge" aria-hidden="true"><img src="./images/badges/kagakukan.svg" alt=""></span>
+                    </a>
+                    <a class="work-tile" id="tile-aws-shirt" href="#work-aws-shirt" data-category="aws"
+                        aria-label="UG | Community T-shirt" data-i18n-label="aws_shirt_title">
+                        <span class="work-tile-frame"><img src="./images/aws/shirt-front.jpg" alt="UG community T-shirt" loading="lazy"></span>
+                        <span class="work-badge work-badge--wide" aria-hidden="true"><img src="./images/badges/aws.svg" alt=""></span>
+                    </a>
+                    <a class="work-tile" id="tile-aws-bag" href="#work-aws-bag" data-category="aws"
+                        aria-label="GCR UG | Tyvek Pouch" data-i18n-label="aws_bag_title">
+                        <span class="work-tile-frame"><img src="./images/aws/bag-main.jpg" alt="GCR UG Tyvek pouch" loading="lazy"></span>
+                        <span class="work-badge work-badge--wide" aria-hidden="true"><img src="./images/badges/aws.svg" alt=""></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-ovo" href="#work-student-ovo" data-category="student"
+                        aria-label="OVO | AI Hardware Design" data-i18n-label="work_1_title">
+                        <span class="work-tile-frame"><img src="./images/work1/01.png" alt="OVO shoulder-mounted AI assistant" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-mush" href="#work-student-mush" data-category="student"
+                        aria-label="MUSH | Slanted-Pillar Dredger" data-i18n-label="work_2_title">
+                        <span class="work-tile-frame"><img src="./images/work2/01.png" alt="MUSH slanted-pillar dredger" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-mush-model" href="#work-student-mush-model" data-category="student"
+                        aria-label="MUSH | Dredger Validation Model" data-i18n-label="practice_dredger_title">
+                        <span class="work-tile-frame"><img src="./images/other/01.png" alt="MUSH 3D printed dredger model" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-ma" href="#work-student-ma" data-category="student"
+                        aria-label="MA | Linked Vehicle Design" data-i18n-label="work_3_title">
+                        <span class="work-tile-frame"><img src="./images/work3/01.png" alt="MA linked vehicle" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-myriorama" href="#work-student-myriorama" data-category="student"
+                        aria-label="Myriorama | AI Montage Workbench" data-i18n-label="practice_montage_title">
+                        <span class="work-tile-frame"><img src="./images/practice/myriorama-analysis-ja.jpg" alt="Myriorama film analysis interface" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-memories" href="#work-student-memories" data-category="student"
+                        aria-label="Moving Memories" data-i18n-label="practice_memories_title">
+                        <span class="work-tile-frame"><img src="./images/practice/memories-home-en.jpg" alt="Moving Memories home screen" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-card" href="#work-student-card" data-category="student"
+                        aria-label="First-generation NFC Business Card" data-i18n-label="practice_card_title">
+                        <span class="work-tile-frame"><img src="./images/practice/business-card.jpg" alt="3D printed NFC business card" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-cup" href="#work-student-cup" data-category="student"
+                        aria-label="Smart Assistant Coffee Cup | Structural Model" data-i18n-label="practice_cup_title">
+                        <span class="work-tile-frame"><img src="./images/other/02.png" alt="Smart assistant coffee cup model" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-solar" href="#work-student-solar" data-category="student"
+                        aria-label="Flexible Solar Panels | Home Energy Storage" data-i18n-label="practice_solar_title">
+                        <span class="work-tile-frame"><img src="./images/other/03.png" alt="Flexible solar panel prototype" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-braille" href="#work-student-braille" data-category="student"
+                        aria-label="Braille Chocolate | Parametric Mold" data-i18n-label="practice_braille_title">
+                        <span class="work-tile-frame"><img src="./images/other/11.png" alt="Braille chocolate mold" loading="lazy"></span>
+                    </a>
+                    <a class="work-tile" id="tile-student-archive" href="#work-student-archive" data-category="student"
+                        aria-label="Design Archive" data-i18n-label="work_4_title">
+                        <span class="work-tile-frame"><img src="./images/other/04.png" alt="Selection from the design archive" loading="lazy"></span>
                     </a>
                 </div>
 
@@ -259,7 +307,7 @@
 <h2 id="works-lab-title" class="portfolio-band-title text-white" data-i18n="category_lab">SoDesLab</h2>
 <p class="portfolio-band-subtitle" data-i18n="category_lab_sub">Website Operations / Merchandise Development</p>
 <div class="portfolio-grid">
-<article class="work-item project-media" data-lab-project="development">
+<article id="work-lab-web" class="work-item project-media" data-lab-project="development">
 <div class="work-images-scroll"><div class="work-image"><img src="./images/lab/home.jpg" alt="Home website screenshot" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/lab/about.jpg" alt="Completed SoDesLab logo animation on About website screenshot" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/lab/members.jpg" alt="Members website screenshot" loading="lazy" decoding="async"></div>
@@ -268,13 +316,13 @@
 <div class="work-image"><img src="./images/lab/lablife.jpg" alt="Lab Life website screenshot" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="lab_web_title">SoDesLab | Website Development</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="lab_web_sub">WEB DEVELOPMENT</p><p class="text-gray text-sm mt-2" data-i18n="lab_web_role">Contribution: code implementation, not visual design.</p></div><a href="https://sodes.org/" target="_blank" rel="noopener noreferrer" class="lab-project-link text-white" data-i18n="lab_web_link">Visit Website</a>
 </article>
-<article class="work-item project-media" data-lab-project="operations">
+<article id="work-lab-plog" class="work-item project-media" data-lab-project="operations">
 <div class="work-images-scroll"><div class="work-image"><img src="./images/lab/plog-wall.jpg" alt="Lab P-log shared photo and diary wall" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/lab/plog-story.jpg" alt="Loaded diary article by Heisei" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/taki/page-07.jpg" alt="TAKI portfolio page explaining P-log and three publishing workflow phases" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="lab_ops_title">SoDesLab | Lab P-log</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="lab_ops_sub">WEBSITE OPERATIONS / AUTOMATED PUBLISHING</p><p class="text-gray text-sm mt-2" data-i18n="lab_ops_desc">A shared photo wall where lab members pair their photographs with diary-style stories. Photo cards lead to the full article, bringing individual experiences into the lab's collective record.</p></div><p class="text-gray text-sm mt-2" data-i18n="lab_ops_flow">Three publishing stages documented in the TAKI portfolio: manual conversion from Google Docs, separation of code and article assets, then automated synchronization with OpenClaw. Members write in Google Docs; the workflow downloads, deploys and integrates articles into the website.</p>
 </article>
-<article class="work-item project-media" data-lab-project="shirts">
+<article id="work-lab-shirts" class="work-item project-media" data-lab-project="shirts">
 <div class="work-images-scroll"><div class="work-image"><img src="./images/lab/shirt-front.jpg" alt="Lab member Zoe T-shirt front mockup" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/lab/shirt-side.jpg" alt="Lab member T-shirt side mockup and umbrella sleeve logo" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="lab_shirt_title">SoDesLab | Member T-shirts</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="lab_shirt_sub">MERCHANDISE DEVELOPMENT / APPAREL MOCKUPS</p><p class="text-gray text-sm mt-2" data-i18n="lab_shirt_desc">Personalized lettering for lab members, combined with the SoDesLab chest wordmark and umbrella sleeve symbol. Front and side mockups show the relationship between personal identity and the lab.</p></div>
@@ -289,7 +337,7 @@
                     <h2 id="works-museum-title" class="portfolio-band-title text-white" data-i18n="category_museum">Fukuoka City Science Museum</h2>
                     <p class="portfolio-band-subtitle" data-i18n="category_museum_sub">Interactive Learning / Web &amp; AR</p>
                     <div class="portfolio-grid">
-                        <article class="work-item project-media" data-museum-project="insect-concert">
+                        <article id="work-museum-insect" class="work-item project-media" data-museum-project="insect-concert">
                             <div class="work-images-scroll">
                                 <div class="work-image"><img src="./images/museum/mushi-free.jpg" alt="Insect Concert in free play mode" loading="lazy" decoding="async"></div>
                                 <div class="work-image"><img src="./images/museum/mushi-guide.jpg" alt="Insect Concert in guided mode" loading="lazy" decoding="async"></div>
@@ -300,7 +348,7 @@
                                 <p class="text-gray text-sm mt-2" data-i18n="museum_mushi_desc">A mobile- and keyboard-ready music game featuring six pixel-art insects mapped to scale notes (Do–La), supporting free play, guided mode, and auto-play across five children's songs.</p>
                             </div>
                         </article>
-                        <article class="work-item project-media" data-practice-project="amino-ar">
+                        <article id="work-museum-amino" class="work-item project-media" data-practice-project="amino-ar">
                             <div class="work-images-scroll"><div class="work-image"><img src="./images/practice/amino-home.jpg" alt="Amino acid AR teaching tool home screen" loading="lazy" decoding="async"></div>
                             <div class="work-image"><img src="./images/practice/amino-atlas.jpg" alt="Amino acid atlas connecting physical teaching cards to molecular structures" loading="lazy" decoding="async"></div></div>
                             <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_amino_title">Amino Atlas | Flower-ball AR</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_amino_sub">UI / UX / INTERACTIVE LEARNING</p><p class="text-gray text-sm mt-2" data-i18n="practice_amino_desc">A science-museum learning prototype connecting flower-ball teaching models with 20 amino acids. Camera recognition, molecular views and a fortune mini-game link physical exploration with a mobile interface.</p></div>
@@ -313,12 +361,12 @@
 <h2 id="works-aws-title" class="portfolio-band-title text-white" data-i18n="category_aws">Amazon Web Service User Group</h2>
 <p class="portfolio-band-subtitle" data-i18n="category_aws_sub">Merchandise Development</p>
 <div class="portfolio-grid">
-<article class="work-item project-media aws-project" data-aws-project="shirt" >
+<article id="work-aws-shirt" class="work-item project-media aws-project" data-aws-project="shirt">
 <div class="work-images-scroll"><div class="work-image"><img src="./images/aws/shirt-front.jpg" alt="Community T-shirt front composition" loading="lazy" decoding="async"></div>
 <div class="work-image"><img src="./images/aws/shirt-side.jpg" alt="Community T-shirt side and Leader sleeve" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="aws_shirt_title">UG | Community T-shirt</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="aws_shirt_sub">APPAREL GRAPHICS / COMMUNITY IDENTITY</p><p class="text-gray text-sm mt-2" data-i18n="aws_shirt_desc">Code-inspired graphics and community messages translated into chest and sleeve compositions, developed through multiple proposals.</p></div>
 </article>
-<article class="work-item project-media aws-project" data-aws-project="bag">
+<article id="work-aws-bag" class="work-item project-media aws-project" data-aws-project="bag">
 <div class="work-image-single"><div class="work-image"><img src="./images/aws/bag-main.jpg" alt="Selected pouch with mint green and yellow service icons" loading="lazy" decoding="async"></div></div>
 <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="aws_bag_title">GCR UG | Tyvek Pouch</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="aws_bag_sub">MERCHANDISE / GRAPHIC APPLICATION</p><p class="text-gray text-sm mt-2" data-i18n="aws_bag_desc">Mint green and yellow cloud-service icons on the selected purple Tyvek pouch design.</p></div>
 </article>
@@ -330,7 +378,7 @@
                     <p class="portfolio-band-subtitle" data-i18n="category_student_sub">Product, Interaction &amp; Prototypes</p>
                     <div class="portfolio-grid">
                     <!-- Work Item 1 -->
-                    <div class="work-item">
+                    <div id="work-student-ovo" class="work-item">
                         <div class="work-images-scroll">
                             <div class="work-image bg-gray placeholder-image">
                                 <img src="./images/work1/01.png" alt="作品1图1">
@@ -353,7 +401,7 @@
                     </div>
 
                     <!-- Work Item 2 -->
-                    <div class="work-item">
+                    <div id="work-student-mush" class="work-item">
                         <div class="work-images-scroll">
                             <div class="work-image bg-gray placeholder-image">
                                 <img src="./images/work2/01.png" alt="作品2图1">
@@ -376,13 +424,13 @@
                         </div>
                     </div>
 
-                    <article class="work-item project-media" data-practice-project="dredger">
+                    <article id="work-student-mush-model" class="work-item project-media" data-practice-project="dredger">
                         <div class="work-image-single"><div class="work-image"><img src="./images/other/01.png" alt="MUSH 3D printed dredger form and structure validation model" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_dredger_title">MUSH | Dredger Validation Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_dredger_desc">A 3D printed physical model of the concept dredger, used to validate its form and structural relationships.</p></div>
                     </article>
 
                     <!-- Work Item 3 -->
-                    <div class="work-item">
+                    <div id="work-student-ma" class="work-item">
                         <div class="work-images-scroll">
                             <div class="work-image bg-medium-gray placeholder-image">
                                 <img src="./images/work3/01.png" alt="作品3图1">
@@ -404,11 +452,11 @@
                         </div>
                     </div>
 
-                    <article class="work-item project-media" data-practice-project="montage">
+                    <article id="work-student-myriorama" class="work-item project-media" data-practice-project="montage">
                         <div class="work-image-single"><div class="work-image"><img src="./images/practice/myriorama-analysis-ja.jpg" alt="Myriorama current Japanese light interface with analysis, memory, storyboard and narrative reordering steps" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_montage_title">Myriorama | AI Montage Workbench</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_montage_sub">UI / UX / AI WORKFLOW</p><p class="text-gray text-sm mt-2" data-i18n="practice_montage_desc">The current Myriorama interface organizes film analysis into four stages: source analysis, character and prop memory, shot review, and narrative reordering. Human confirmation connects AI analysis with the comparison of alternative story structures.</p></div>
                     </article>
-                    <article class="work-item project-media" data-practice-project="moving-memories">
+                    <article id="work-student-memories" class="work-item project-media" data-practice-project="moving-memories">
                         <div class="work-images-scroll phone-gallery" tabindex="0" role="region" aria-label="Moving Memories mobile screens">
                             <div class="work-image"><img src="./images/practice/memories-welcome-en.jpg" alt="Moving Memories mobile welcome screen" loading="lazy" decoding="async"></div>
                             <div class="work-image"><img src="./images/practice/memories-locked-en.jpg" alt="Paired participants' home before nearby tasks are unlocked" loading="lazy" decoding="async"></div>
@@ -422,27 +470,27 @@
                         <div class="work-images-scroll project-documents"><div class="work-image"><img src="./images/practice/memories-overview.jpg" alt="Activity overview from the updated 15-page Moving Memories presentation" loading="lazy" decoding="async"></div>
                         <div class="work-image"><img src="./images/practice/memories-system.jpg" alt="Revised Moving Memories service system diagram, page 15" loading="lazy" decoding="async"></div></div>
                     </article>
-                    <article class="work-item project-media" data-practice-project="business-card">
+                    <article id="work-student-card" class="work-item project-media" data-practice-project="business-card">
                         <div class="work-images-scroll"><div class="work-image"><img src="./images/practice/business-card.jpg" alt="First-generation 3D printed personal business card with embedded NFC tag" loading="lazy" decoding="async"></div>
                         <div class="work-image"><img src="./images/practice/business-card-nfc.jpg" alt="Phone touching the NFC business card to open the personal website" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_card_title">First-generation NFC Business Card</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_card_sub">PRODUCT DESIGN / PHYSICAL-DIGITAL INTERACTION</p><p class="text-gray text-sm mt-2" data-i18n="practice_card_desc">A 3D printed personal business card with an embedded NFC tag. Touching it with a compatible phone opens the personal website. Original card and interaction photographs from the TAKI portfolio.</p></div>
                     </article>
-                    <article class="work-item project-media" data-practice-project="cup">
+                    <article id="work-student-cup" class="work-item project-media" data-practice-project="cup">
                         <div class="work-image-single"><div class="work-image"><img src="./images/other/02.png" alt="Smart assistant coffee cup structural validation model" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_cup_title">Smart Assistant Coffee Cup | Structural Model</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_cup_desc">A physical structural model for the smart assistant coffee cup, exploring the arrangement and fit of its components.</p></div>
                     </article>
-                    <article class="work-item project-media" data-practice-project="solar">
+                    <article id="work-student-solar" class="work-item project-media" data-practice-project="solar">
                         <div class="work-images-scroll"><div class="work-image"><img src="./images/other/03.png" alt="Flexible solar home storage system form validation prototype" loading="lazy" decoding="async"></div>
                         <div class="work-image"><img src="./images/other/09.png" alt="Solar power storage circuit validation model" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_solar_title">Flexible Solar Panels | Home Energy Storage</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_solar_desc">Two prototypes for one home energy-storage project: a form-validation prototype using flexible solar panels, and a functional circuit-validation model for power generation and storage.</p></div>
                     </article>
-                    <article class="work-item project-media" data-practice-project="braille">
+                    <article id="work-student-braille" class="work-item project-media" data-practice-project="braille">
                         <div class="work-image-single"><div class="work-image"><img src="./images/other/11.png" alt="Parametric 3D printed braille chocolate molds" loading="lazy" decoding="async"></div></div>
                         <div class="work-info mt-4"><h3 class="font-medium text-white text-lg" data-i18n="practice_braille_title">Braille Chocolate | Parametric Mold</h3><p class="text-xs text-dark-gray mt-1 mb-2" data-i18n="practice_model_sub">PHYSICAL PROTOTYPE / DESIGN VALIDATION</p><p class="text-gray text-sm mt-2" data-i18n="practice_braille_desc">A program converts Japanese or English input into braille and generates a parametric mold for 3D printing. Chocolate is poured into the mold and cooled to create tactile braille chocolate.</p></div>
                     </article>
 
                     <!-- Design Archive -->
-                    <div class="work-item">
+                    <div id="work-student-archive" class="work-item">
                         <div class="work-images-grid-scroll">
                             <!-- Column 1 -->
                             <!-- Column 2 -->
@@ -627,6 +675,7 @@
     <main id="detail-pages" hidden>
         <div class="container">
             <a id="detail-back" href="#portfolio"><span aria-hidden="true">&larr;</span> <span data-i18n="detail_back">Back</span></a>
+            <p class="related-works-label" data-i18n="related_works_label" hidden>More in this category</p>
             <section id="research-detail" class="portfolio-band" aria-labelledby="research-detail-title" tabindex="-1" hidden></section>
         </div>
     </main>
@@ -644,9 +693,9 @@
         <p class="text-dark-gray text-xs font-light tracking-wide">&copy; 2026 HEISEI DESIGN. All rights reserved.</p>
     </footer>
 
-    <script src="portfolio-translations.js?v=20261218.1"></script>
-    <script src="portfolio-gallery.js?v=20261218.1"></script>
-    <script src="script.js?v=20261218.1"></script>
+    <script src="portfolio-translations.js?v=20261218.3"></script>
+    <script src="portfolio-gallery.js?v=20261218.3"></script>
+    <script src="script.js?v=20261218.3"></script>
 </body>
 
 </html>

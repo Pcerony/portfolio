@@ -44,17 +44,40 @@ class ContentTest(unittest.TestCase):
         self.assertLess(self.html.index('id="research"'),
                         self.html.index('id="portfolio"'))
 
-    def test_four_categories_and_navigation(self):
-        covers = [n for n in self.doc.nodes if n.get('class') == 'category-cover']
-        categories = ('lab', 'museum', 'aws', 'student')
-        self.assertEqual([n['href'] for n in covers], ['#works-' + c for c in categories])
-        for category, cover in zip(categories, covers):
-            key = 'works-' + category
-            self.assertTrue(key in self.ids, key)
-            self.assertEqual(cover['id'], 'cover-' + category)
-            self.assertEqual(cover['ancestors'][-1]['class'], 'category-cover-grid')
-            self.assertIn('hidden', self.ids[key])
-            self.assertIn(self.ids['portfolio'], self.ids[key]['ancestors'])
+    def test_wall_and_detail_targets(self):
+        portfolio = self.ids['portfolio']
+        nodes = [n for n in self.doc.nodes if portfolio in n['ancestors']]
+        self.assertFalse(any('category-cover' in n.get('class', '') for n in nodes))
+        tiles = [n for n in nodes if 'work-tile' in n.get('class', '').split()]
+        panels = [n for n in nodes if 'portfolio-band' in n.get('class', '').split()]
+        self.assertEqual([p['id'] for p in panels],
+                         ['works-lab', 'works-museum', 'works-aws', 'works-student'])
+        for panel in panels:
+            self.assertIn('hidden', panel)
+            self.assertEqual(panel['aria-labelledby'], panel['id'] + '-title')
+            self.assertIn(panel, self.ids[panel['aria-labelledby']]['ancestors'])
+
+        slugs = [
+            'lab-web', 'lab-plog', 'lab-shirts', 'museum-insect', 'museum-amino',
+            'aws-shirt', 'aws-bag', 'student-ovo', 'student-mush', 'student-mush-model',
+            'student-ma', 'student-myriorama', 'student-memories', 'student-card',
+            'student-cup', 'student-solar', 'student-braille', 'student-archive',
+        ]
+        self.assertEqual([t['id'] for t in tiles], ['tile-' + s for s in slugs])
+        items = [n for n in nodes if 'work-item' in n.get('class', '').split()]
+        self.assertEqual([n['id'] for n in items], ['work-' + s for s in slugs])
+        for tile, item, slug in zip(tiles, items, slugs):
+            category = slug.split('-')[0]
+            self.assertEqual(tile['tag'], 'a')
+            self.assertEqual(tile['ancestors'][-1]['class'], 'portfolio-wall-grid')
+            self.assertEqual(tile['data-category'], category)
+            self.assertEqual(tile['href'], '#' + item['id'])
+            self.assertTrue(tile['aria-label'])
+            self.assertFalse(tile['text'].strip())
+            self.assertIn(self.ids['works-' + category], item['ancestors'])
+            self.assertEqual(sum(n.get('id') == item['id'] for n in self.doc.nodes), 1)
+            heading = next(n for n in nodes if n['tag'] == 'h3' and item in n['ancestors'])
+            self.assertEqual(tile['data-i18n-label'], heading['data-i18n'])
 
     def test_museum_and_student_project_order(self):
         def projects(panel):
@@ -72,7 +95,7 @@ class ContentTest(unittest.TestCase):
         for filename in ('index.html', 'viewer.html'):
             doc = Document((ROOT / filename).read_text())
             version = next(n for n in doc.nodes if n.get('name') == 'portfolio-version')
-            self.assertEqual(version['content'], '20261218.1')
+            self.assertEqual(version['content'], '20261218.3')
             for node in doc.nodes:
                 url = node.get('src') or node.get('href', '')
                 if url.partition('?')[0] in ('style.css', 'portfolio-gallery.js',
@@ -147,27 +170,50 @@ class ContentTest(unittest.TestCase):
                         self.html.index('data-i18n="about_text"'))
         self.assertIn('data-i18n="profile_gender_value"', self.html)
 
-    def test_cover_media_and_badges(self):
-        covers = {
-            'research-cover': ('research/gaze-heatmap.png', 'botanical.svg'),
-            'cover-lab': ('lab/cover.jpg', 'sodeslab.png'),
-            'cover-museum': ('museum/mushi-free.jpg', 'kagakukan.svg'),
-            'cover-aws': ('aws/shirt-front.jpg', 'aws.svg'),
-            'cover-student': ('work1/01.png', None),
-        }
-        for key, (main, badge) in covers.items():
-            images = [n for n in self.doc.nodes if n['tag'] == 'img'
-                      and self.ids[key] in n['ancestors']]
-            expected = ['./images/' + main]
-            if badge:
-                expected.append('./images/badges/' + badge)
-            self.assertEqual([n['src'] for n in images], expected, key)
-            self.assertEqual(images[0]['ancestors'][-1]['class'], 'cover-media')
-            if badge:
-                wrapper = images[1]['ancestors'][-1]
-                self.assertIn('cover-badge', wrapper['class'].split())
-                self.assertEqual(wrapper['aria-hidden'], 'true')
-                self.assertEqual(images[1]['alt'], '')
+    def test_wall_media_and_badges(self):
+        media = [
+            'lab/cover.jpg', 'lab/plog-wall.jpg', 'lab/shirt-front.jpg',
+            'museum/mushi-free.jpg', 'practice/amino-home.jpg',
+            'aws/shirt-front.jpg', 'aws/bag-main.jpg',
+            'work1/01.png', 'work2/01.png', 'other/01.png', 'work3/01.png',
+            'practice/myriorama-analysis-ja.jpg', 'practice/memories-home-en.jpg',
+            'practice/business-card.jpg', 'other/02.png', 'other/03.png',
+            'other/11.png', 'other/04.png',
+        ]
+        logos = {'lab': 'sodeslab.png', 'museum': 'kagakukan.svg', 'aws': 'aws.svg'}
+        tiles = [n for n in self.doc.nodes if 'work-tile' in n.get('class', '').split()]
+        self.assertEqual(len(tiles), len(media))
+        for tile, main in zip(tiles, media):
+            category = tile['data-category']
+            children = [n for n in self.doc.nodes if tile in n['ancestors']]
+            images = [n for n in children if n['tag'] == 'img']
+            self.assertEqual(images[0]['src'], './images/' + main)
+            self.assertEqual(images[0]['loading'], 'lazy')
+            self.assertTrue(images[0]['alt'])
+            self.assertEqual(images[0]['ancestors'][-1]['class'], 'work-tile-frame')
+            badges = [n for n in children if 'work-badge' in n.get('class', '').split()]
+            if category == 'student':
+                self.assertEqual(badges, [])
+                self.assertEqual(len(images), 1)
+                continue
+            self.assertEqual(len(badges), 1)
+            badge = badges[0]
+            self.assertIs(badge['ancestors'][-1], tile)
+            self.assertEqual(badge['aria-hidden'], 'true')
+            self.assertEqual('work-badge--wide' in badge['class'].split(), category == 'aws')
+            self.assertIs(images[1]['ancestors'][-1], badge)
+            self.assertEqual(images[1]['src'], './images/badges/' + logos[category])
+            self.assertEqual(images[1]['alt'], '')
+
+    def test_research_cover_badge(self):
+        images = [n for n in self.doc.nodes if n['tag'] == 'img'
+                  and self.ids['research-cover'] in n['ancestors']]
+        self.assertEqual([n['src'] for n in images],
+                         ['./images/research/gaze-heatmap.png', './images/badges/botanical.svg'])
+        self.assertEqual(images[0]['ancestors'][-1]['class'], 'cover-media')
+        self.assertEqual(images[1]['ancestors'][-1]['class'], 'cover-badge')
+        self.assertEqual(images[1]['ancestors'][-1]['aria-hidden'], 'true')
+        self.assertEqual(images[1]['alt'], '')
 
     def test_lab_assets(self):
         for page in ('home', 'about', 'members', 'research', 'publications', 'lablife'):
@@ -208,6 +254,10 @@ process.stdout.write(vm.runInContext('JSON.stringify(translations)', context));
                     self.assertTrue(translations[language].get(key), (language, key))
                 fallback = Document('<div>' + translations['en'][key] + '</div>').nodes[0]['text']
                 self.assertEqual(' '.join(node['text'].split()), ' '.join(fallback.split()), key)
+        self.assertEqual({lang: translations[lang]['related_works_label']
+                          for lang in ('en', 'zh', 'ja')}, {
+            'en': 'More in this category', 'zh': '同分类其他作品', 'ja': '同じカテゴリーの他の作品',
+        })
         roles = {
             'en': 'Strategic Design Course (M.A. & Ph.D.)_Kyushu University',
             'zh': '战略设计课程（硕博）_九州大学',
