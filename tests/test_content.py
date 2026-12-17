@@ -45,16 +45,39 @@ class ContentTest(unittest.TestCase):
                         self.html.index('id="portfolio"'))
 
     def test_four_categories_and_navigation(self):
-        covers = {n.get('href'): n for n in self.doc.nodes
-                  if n.get('class') == 'category-cover'}
-        categories = ('koto', 'mono', 'lab', 'aws')
-        self.assertEqual(list(covers), ['#works-' + category for category in categories])
-        for category in categories:
+        covers = [n for n in self.doc.nodes if n.get('class') == 'category-cover']
+        categories = ('lab', 'museum', 'aws', 'student')
+        self.assertEqual([n['href'] for n in covers], ['#works-' + c for c in categories])
+        for category, cover in zip(categories, covers):
             key = 'works-' + category
             self.assertTrue(key in self.ids, key)
-            self.assertEqual(covers['#' + key]['id'], 'cover-' + category)
+            self.assertEqual(cover['id'], 'cover-' + category)
+            self.assertEqual(cover['ancestors'][-1]['class'], 'category-cover-grid')
             self.assertIn('hidden', self.ids[key])
             self.assertIn(self.ids['portfolio'], self.ids[key]['ancestors'])
+
+    def test_museum_and_student_project_order(self):
+        def projects(panel):
+            return [n['data-i18n'] for n in self.doc.nodes
+                    if n['tag'] == 'h3' and self.ids[panel] in n['ancestors']]
+
+        self.assertEqual(projects('works-museum'), ['museum_mushi_title', 'practice_amino_title'])
+        self.assertEqual(projects('works-student'), [
+            'work_1_title', 'work_2_title', 'practice_dredger_title', 'work_3_title',
+            'practice_montage_title', 'practice_memories_title', 'practice_card_title',
+            'practice_cup_title', 'practice_solar_title', 'practice_braille_title', 'work_4_title',
+        ])
+
+    def test_cache_versions(self):
+        for filename in ('index.html', 'viewer.html'):
+            doc = Document((ROOT / filename).read_text())
+            version = next(n for n in doc.nodes if n.get('name') == 'portfolio-version')
+            self.assertEqual(version['content'], '20261218.1')
+            for node in doc.nodes:
+                url = node.get('src') or node.get('href', '')
+                if url.partition('?')[0] in ('style.css', 'portfolio-gallery.js',
+                                             'portfolio-translations.js', 'script.js'):
+                    self.assertTrue(url.endswith('?v=' + version['content']), url)
 
     def test_activities_between_experience_and_research(self):
         self.assertLess(self.html.index('id="experience"'), self.html.index('id="activities"'))
@@ -124,13 +147,29 @@ class ContentTest(unittest.TestCase):
                         self.html.index('data-i18n="about_text"'))
         self.assertIn('data-i18n="profile_gender_value"', self.html)
 
-    def test_real_research_and_lab_assets(self):
-        research_image = next(n for n in self.doc.nodes if n['tag'] == 'img'
-                              and self.ids['research-cover'] in n['ancestors'])
-        self.assertEqual(research_image['src'], './images/research/gaze-heatmap.png')
-        lab_image = next(n for n in self.doc.nodes if n['tag'] == 'img'
-                         and self.ids['cover-lab'] in n['ancestors'])
-        self.assertEqual(lab_image['src'], './images/lab/logo.png')
+    def test_cover_media_and_badges(self):
+        covers = {
+            'research-cover': ('research/gaze-heatmap.png', 'botanical.svg'),
+            'cover-lab': ('lab/cover.jpg', 'sodeslab.png'),
+            'cover-museum': ('museum/mushi-free.jpg', 'kagakukan.svg'),
+            'cover-aws': ('aws/shirt-front.jpg', 'aws.svg'),
+            'cover-student': ('work1/01.png', None),
+        }
+        for key, (main, badge) in covers.items():
+            images = [n for n in self.doc.nodes if n['tag'] == 'img'
+                      and self.ids[key] in n['ancestors']]
+            expected = ['./images/' + main]
+            if badge:
+                expected.append('./images/badges/' + badge)
+            self.assertEqual([n['src'] for n in images], expected, key)
+            self.assertEqual(images[0]['ancestors'][-1]['class'], 'cover-media')
+            if badge:
+                wrapper = images[1]['ancestors'][-1]
+                self.assertIn('cover-badge', wrapper['class'].split())
+                self.assertEqual(wrapper['aria-hidden'], 'true')
+                self.assertEqual(images[1]['alt'], '')
+
+    def test_lab_assets(self):
         for page in ('home', 'about', 'members', 'research', 'publications', 'lablife'):
             self.assertIn('./images/lab/' + page + '.jpg', self.html)
 
@@ -160,6 +199,9 @@ process.stdout.write(vm.runInContext('JSON.stringify(translations)', context));
                                 capture_output=True, text=True, check=True)
         translations = json.loads(result.stdout)
         for node in self.doc.nodes:
+            for attribute, target in [('data-i18n-label', 'aria-label'), ('data-i18n-title', 'title')]:
+                if attribute in node:
+                    self.assertEqual(node[target], translations['en'][node[attribute]])
             key = node.get('data-i18n')
             if key:
                 for language in ('en', 'zh', 'ja'):

@@ -6,7 +6,7 @@ const {JSDOM, VirtualConsole} = require('jsdom');
 const root = path.resolve(__dirname, '..');
 
 test('current Myriorama and portrait Memories screens replace early screenshots', () => {
-    const {window, document} = setup('#works-koto');
+    const {window, document} = setup('#works-student');
     const memories = document.querySelector('[data-practice-project="moving-memories"]');
     assert.ok(memories.querySelectorAll('.phone-gallery img').length >= 7);
     for (const image of memories.querySelectorAll('.phone-gallery img')) {
@@ -29,7 +29,10 @@ test('image letterboxing follows dark and light themes without cropping original
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     assert.match(css, /:root\s*\{[^}]*--project-image-bg:\s*#000000;/);
     assert.match(css, /body\.light-mode\s*\{[^}]*--project-image-bg:\s*#ffffff;/);
-    assert.match(css, /\.category-cover img,\s*\.research-cover img\s*\{[^}]*background:\s*var\(--project-image-bg\)/);
+    assert.match(css, /\.cover-media > img\s*\{[^}]*aspect-ratio:\s*4 \/ 3;[^}]*background:\s*var\(--project-image-bg\)/);
+    assert.match(css, /\.research-cover \.cover-media > img\s*\{[^}]*aspect-ratio:\s*16 \/ 9/);
+    assert.doesNotMatch(css, /\.(category|research)-cover(:hover)? (img|span)\s*[,{]/);
+    assert.match(css, /\.cover-badge img\s*\{[^}]*object-fit:\s*contain;[^}]*background:\s*transparent/);
     assert.match(css, /\.project-media \.work-image\s*\{[^}]*background:\s*var\(--project-image-bg\)/);
     assert.match(css, /\.project-media \.work-image img\s*\{[^}]*object-fit:\s*contain/);
 });
@@ -69,7 +72,7 @@ test('home shows four covers, no research details; cover opens second layer', ()
     const panels = [...document.querySelectorAll('.portfolio-band')];
     assert.equal(panels.filter(p => !p.hidden).length, 0);
     assert.equal(document.querySelectorAll('#portfolio .category-cover').length, 4);
-    assert.equal(document.querySelectorAll('#research img').length, 1);
+    assert.equal(document.querySelectorAll('#research-cover .cover-media > img').length, 1);
     assert.equal(document.querySelectorAll('#research p').length, 1);
     for (const cover of document.querySelectorAll('.category-cover')) {
         cover.click();
@@ -111,29 +114,44 @@ test('lab has development, operations and member shirts with shared image tracks
     const {window, document} = setup('#works-lab');
     assert.equal(document.querySelectorAll('#works-lab .work-item').length, 3);
     assert.equal(document.querySelectorAll('#works-lab .work-images-scroll').length, 3);
-    assert.equal(document.querySelector('#cover-lab img').getAttribute('src'), './images/lab/logo.png');
+    assert.equal(document.querySelector('#cover-lab .cover-media > img').getAttribute('src'), './images/lab/cover.jpg');
     assert.ok(document.querySelector('#works-lab [data-i18n="lab_ops_flow"]'));
     window.close();
 });
 
-test('Koto contains experiences and Mono keeps both MUSH projects adjacent', () => {
-    const {window, document} = setup('#works-koto');
-    const projects = (panel) => [...document.querySelectorAll(`#works-${panel} .work-item`)].map(
+test('museum pairs Insect Concert with the original Amino AR prototype', () => {
+    const {window, document} = setup('#works-museum');
+    const items = document.querySelectorAll('#works-museum .work-item');
+    assert.equal(items.length, 2);
+    assert.equal(items[0].dataset.museumProject, 'insect-concert');
+    assert.deepEqual([...items[0].querySelectorAll('.work-images-scroll img')].map(img => img.getAttribute('src')),
+        ['./images/museum/mushi-free.jpg', './images/museum/mushi-guide.jpg']);
+    assert.equal(items[1].dataset.practiceProject, 'amino-ar');
+    assert.deepEqual([...items[1].querySelectorAll('img')].map(img => img.getAttribute('src')),
+        ['./images/practice/amino-home.jpg', './images/practice/amino-atlas.jpg']);
+    const prototype = items[1].querySelector('a[data-i18n="practice_prototype_link"]');
+    assert.equal(prototype.href, 'https://pcerony.github.io/amino-acid-ar-teaching-tool/');
+    assert.equal(prototype.textContent, 'Open Prototype');
+    window.close();
+});
+
+test('student works keep both MUSH projects adjacent and end with the archive', () => {
+    const {window, document} = setup('#works-student');
+    const projects = [...document.querySelectorAll('#works-student .work-item')].map(
         item => item.dataset.practiceProject || item.querySelector('h3').dataset.i18n);
-    assert.deepEqual(projects('koto'), ['montage', 'amino-ar', 'moving-memories']);
-    assert.deepEqual(projects('mono'), ['work_1_title', 'work_2_title', 'dredger', 'work_3_title',
-        'business-card', 'cup', 'solar', 'braille', 'work_4_title']);
-    for (const id of ['montage', 'amino-ar', 'moving-memories', 'business-card', 'dredger']) {
+    assert.deepEqual(projects, ['work_1_title', 'work_2_title', 'dredger', 'work_3_title',
+        'montage', 'moving-memories', 'business-card', 'cup', 'solar', 'braille', 'work_4_title']);
+    for (const id of ['montage', 'moving-memories', 'business-card', 'dredger']) {
         assert.ok(document.querySelector(`[data-practice-project="${id}"] img`));
     }
     assert.ok(document.querySelector('[data-lab-project="operations"] img[src="./images/taki/page-07.jpg"]'));
     for (const n of ['01', '02', '03', '09', '11']) {
         const src = './images/other/' + n + '.png';
-        assert.equal(document.querySelectorAll('#works-mono img[src="' + src + '"]').length, 1);
-        assert.equal(document.querySelectorAll('#works-koto img[src="' + src + '"]').length, 0);
+        assert.equal(document.querySelectorAll('#works-student img[src="' + src + '"]').length, 1);
+        assert.equal(document.querySelectorAll('#works-museum img[src="' + src + '"]').length, 0);
     }
-    assert.equal(document.querySelectorAll('#works-mono .work-images-grid-scroll img').length, 13);
-    for (const subtitle of document.querySelectorAll('#works-mono [data-i18n="practice_model_sub"]')) {
+    assert.equal(document.querySelectorAll('#works-student .work-images-grid-scroll img').length, 13);
+    for (const subtitle of document.querySelectorAll('#works-student [data-i18n="practice_model_sub"]')) {
         assert.equal(subtitle.textContent, 'PHYSICAL PROTOTYPE / DESIGN VALIDATION');
     }
     assert.equal(document.querySelector('#profile-identity h2').textContent, '王平成');
@@ -149,9 +167,9 @@ test('AWS shirt separates front and side, bag uses only the selected variation',
 });
 
 test('concept projects retain their original scrolling layout, not gallery tiles', () => {
-    const {window, document} = setup('#works-mono');
-    assert.equal(document.querySelectorAll('#works-mono .project-tile').length, 0);
-    const tracks = document.querySelectorAll('#works-mono .work-item:not(.project-media) .work-images-scroll');
+    const {window, document} = setup('#works-student');
+    assert.equal(document.querySelectorAll('#works-student .project-tile').length, 0);
+    const tracks = document.querySelectorAll('#works-student .work-item:not(.project-media) .work-images-scroll');
     assert.equal(tracks.length, 3);
     for (const [i, track] of [...tracks].entries()) {
         assert.deepEqual([...track.querySelectorAll('img')].map(img => img.getAttribute('src')),
@@ -169,31 +187,39 @@ test('return to home restores focus to the selected cover', () => {
     window.close();
 });
 
-test('covers use requested order and role subtitles, archive belongs to Mono Design', () => {
+test('ordered covers use isolated badges except for Student Works', () => {
     const {window, document} = setup();
-    assert.deepEqual([...document.querySelectorAll('.category-cover')].map(a => a.id),
-        ['cover-koto', 'cover-mono', 'cover-lab', 'cover-aws']);
-    assert.ok(document.querySelector('#cover-lab [data-i18n="category_lab_sub"]'));
-    assert.ok(document.querySelector('#cover-aws [data-i18n="category_aws_sub"]'));
+    const covers = [...document.querySelectorAll('#portfolio .category-cover-grid .category-cover')];
+    assert.deepEqual(covers.map(a => a.id), ['cover-lab', 'cover-museum', 'cover-aws', 'cover-student']);
+    for (const cover of covers) {
+        const category = cover.id.slice('cover-'.length);
+        assert.ok(cover.querySelector(`[data-i18n="category_${category}_sub"]`));
+        assert.ok(cover.querySelector(':scope > span.cover-media > img'));
+    }
+    assert.equal(document.querySelectorAll('.cover-badge').length, 4);
+    for (const id of ['research-cover', 'cover-lab', 'cover-museum', 'cover-aws']) {
+        assert.ok(document.querySelector(`#${id} > .cover-media > span.cover-badge[aria-hidden="true"] > img[alt=""]`));
+    }
+    assert.ok(document.querySelector('#cover-aws .cover-badge--wide'));
+    assert.equal(document.querySelector('#cover-student .cover-badge'), null);
     assert.ok(document.querySelector('#research-cover [data-i18n="research_open"]'));
-    assert.equal(document.querySelector('#cover-koto img').getAttribute('src'), './images/practice/myriorama-analysis-ja.jpg');
-    assert.equal(document.querySelector('#cover-mono img').getAttribute('src'), './images/work1/01.png');
-    assert.ok(document.querySelector('#works-mono a[href="viewer.html"]'));
-    assert.equal(document.querySelector('#works-koto a[href="viewer.html"]'), null);
+    assert.ok(document.querySelector('#works-student a[href="viewer.html"]'));
+    assert.equal(document.querySelector('#works-museum a[href="viewer.html"]'), null);
     window.close();
 });
 
-test('legacy hashes resolve to the new panels', () => {
-    for (const [oldHash, panel] of [['#works-everyday', 'works-koto'], ['#works-concept', 'works-mono']]) {
-        const {window, document} = setup(oldHash);
-        assert.equal(document.querySelector('#detail-pages .portfolio-band:not([hidden])').id, panel);
+test('all four legacy hashes open only Student Works', () => {
+    for (const hash of ['#works-everyday', '#works-concept', '#works-koto', '#works-mono']) {
+        const {window, document} = setup(hash);
+        const visible = document.querySelectorAll('#detail-pages .portfolio-band:not([hidden])');
+        assert.deepEqual([...visible].map(panel => panel.id), ['works-student']);
         window.close();
     }
 });
 
 test('only a return to the originating list restores its focus and scroll', () => {
     const {window, document, scrolls, destinations} = setup('#portfolio');
-    const cover = document.getElementById('cover-mono');
+    const cover = document.getElementById('cover-student');
     window.scrollY = 412;
     cover.click();
     document.getElementById('detail-back').click();
@@ -216,7 +242,7 @@ test('only a return to the originating list restores its focus and scroll', () =
 
 test('browser Back and Forward retain the originating cover and list position', async () => {
     const {window, document, scrolls} = setup('#portfolio');
-    const cover = document.getElementById('cover-mono');
+    const cover = document.getElementById('cover-student');
     const traverse = direction => new Promise(resolve => {
         window.addEventListener('popstate', resolve, {once: true});
         window.history[direction]();
@@ -226,7 +252,7 @@ test('browser Back and Forward retain the originating cover and list position', 
     await traverse('back');
     assert.equal(document.activeElement, cover);
     await traverse('forward');
-    assert.equal(document.activeElement.id, 'works-mono');
+    assert.equal(document.activeElement.id, 'works-student');
     await traverse('back');
     assert.equal(document.activeElement, cover);
     assert.deepEqual(scrolls.at(-1), [0, 777]);
@@ -282,7 +308,7 @@ test('rapid language switches replace the pending translation without flashing a
 });
 
 test('canvas skips the contact wave behind a detail view', () => {
-    for (const [hash, expected] of [['', 160], ['#works-mono', 80]]) {
+    for (const [hash, expected] of [['', 160], ['#works-student', 80]]) {
         let strokes = 0;
         const canvasContext = new Proxy({}, {
             get: (_, key) => key === 'stroke' ? () => { strokes++; } : () => {}
@@ -345,13 +371,15 @@ test(`gallery integrates with language and scrolling at ${width}px`, () => {
     assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 1);
     window.document.querySelector('.lang-btn[data-lang="zh"]').click();
     assert.equal(window.document.querySelector('#works-aws [data-i18n="aws_shirt_title"]').textContent, 'UG | 社区 T 恤');
-    window.document.querySelector('[href="#works-koto"]').click();
-    assert.equal(window.document.querySelectorAll('#works-koto .work-item-spacer').length, 2);
-    window.document.querySelector('[href="#works-mono"]').click();
-    assert.equal(window.document.querySelectorAll('#works-mono .work-item-spacer').length, 6);
-    assert.equal(window.document.querySelectorAll('#works-mono .hijack-track').length, 6);
+    window.document.querySelector('[href="#works-museum"]').click();
+    assert.equal(window.document.querySelectorAll('#works-museum .work-item-spacer').length, 2);
+    assert.equal(window.document.querySelector('#works-museum [data-i18n="museum_mushi_title"]').textContent,
+        '昆虫音乐会 | 虫鸣互动音乐游戏');
+    window.document.querySelector('[href="#works-student"]').click();
+    assert.equal(window.document.querySelectorAll('#works-student .work-item-spacer').length, 7);
+    assert.equal(window.document.querySelectorAll('#works-student .hijack-track').length, 7);
     window.dispatchEvent(new window.Event('scroll'));
-    assert.match(window.document.querySelector('#works-mono .work-images-scroll').style.transform, /translateX/);
+    assert.match(window.document.querySelector('#works-student .work-images-scroll').style.transform, /translateX/);
     window.document.querySelector('[href="#works-aws"]').click();
     assert.equal(window.document.querySelectorAll('.work-item-spacer').length, 1);
     assert.equal(window.document.querySelectorAll('.hijack-track').length, 1);

@@ -6,7 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const research = document.getElementById('research-detail');
     const source = document.getElementById('research-source');
     const back = document.getElementById('detail-back');
-    const legacyRoutes = {'#works-everyday': 'works-koto', '#works-concept': 'works-mono'};
+    const legacyRoutes = {
+        '#works-everyday': 'works-student',
+        '#works-concept': 'works-student',
+        '#works-koto': 'works-student',
+        '#works-mono': 'works-student'
+    };
     let homeReturn;
     let renderedHash;
 
