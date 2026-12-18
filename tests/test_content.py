@@ -101,7 +101,7 @@ class ContentTest(unittest.TestCase):
         for filename in ('index.html', 'viewer.html'):
             doc = Document((ROOT / filename).read_text())
             version = next(n for n in doc.nodes if n.get('name') == 'portfolio-version')
-            self.assertEqual(version['content'], '20261218.5')
+            self.assertEqual(version['content'], '20261218.6')
             for node in doc.nodes:
                 url = node.get('src') or node.get('href', '')
                 if url.partition('?')[0] in ('style.css', 'portfolio-gallery.js',
@@ -178,7 +178,7 @@ class ContentTest(unittest.TestCase):
 
     def test_wall_media_and_badges(self):
         media = [
-            'lab/chris-back.jpg', 'museum/mushi-free.jpg', 'lab/fukuoka-map-hands.jpg',
+            'lab/chris-back.jpg', 'museum/mushi-free.jpg', 'lab/fukuoka-map-group.jpg',
             'lab/voice-map-desktop.jpg', 'lab/cover.jpg', 'lab/plog-wall.jpg',
             'practice/myriorama-analysis-ja.jpg', 'practice/memories-home-en.jpg',
             'aws/bag-main.jpg', 'practice/amino-home.jpg', 'aws/shirt-front.jpg',
@@ -213,8 +213,8 @@ class ContentTest(unittest.TestCase):
     def test_lab_media_and_links(self):
         tracks = {
             'shirts': ['chris-back', 'chris-sleeve', 'chris-front', 'shirt-front', 'shirt-side'],
-            'map-model': ['fukuoka-map-hands', 'fukuoka-map-interaction', 'fukuoka-map-setup',
-                          'fukuoka-map-group', 'fukuoka-map-partition'],
+            'map-model': ['fukuoka-map-group', 'fukuoka-map-hands', 'fukuoka-map-interaction',
+                          'fukuoka-map-setup', 'fukuoka-map-partition'],
             'map-system': ['voice-map-desktop', 'voice-map-player', 'voice-record-mobile',
                            'voice-guide-1', 'voice-guide-2', 'voice-guide-3'],
         }
@@ -296,13 +296,17 @@ process.stdout.write(vm.runInContext('JSON.stringify(translations)', context));
             'en': 'More in this category', 'zh': '同分类其他作品', 'ja': '同じカテゴリーの他の作品',
         })
         roles = {
-            'en': 'Strategic Design Course (M.A. & Ph.D.)_Kyushu University',
-            'zh': '战略设计课程（硕博）_九州大学',
-            'ja': 'ストラテジックデザインコース（修士・博士）_九州大学',
+            'en': 'Strategic Design Course (M.A. & Ph.D.)<br>Kyushu University',
+            'zh': '战略设计课程（硕博）<br>九州大学',
+            'ja': 'ストラテジックデザインコース（修士・博士）<br>九州大学',
         }
         for language, role in roles.items():
             self.assertEqual(translations[language]['exp_1_year'], '2024 - 2030')
             self.assertEqual(translations[language]['exp_1_role'], role)
+            for number in (1, 2, 3):
+                text = translations[language][f'exp_{number}_role']
+                self.assertEqual(text.count('<br>'), 1)
+                self.assertNotIn('_', text)
             self.assertEqual(translations[language]['profile_name'], '王平成')
         self.assertIn('not visual design', translations['en']['lab_web_role'])
         self.assertEqual(translations['zh']['nav_about'], '自我介绍')

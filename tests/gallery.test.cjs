@@ -45,12 +45,12 @@ test('wall switches from three columns to two below 560px and scales badges at 7
     const rules = [...style.sheet.cssRules];
     const rule = (list, selector) => [...list].find(r => r.selectorText?.split(/,\s*/).includes(selector)).style;
     const desktop = rule(rules, '.portfolio-wall-grid');
-    assert.equal(desktop.gridTemplateColumns, 'repeat(3, minmax(0, 1fr))');
+    assert.equal(desktop.getPropertyValue('grid-template-columns'), 'repeat(3, minmax(0, 1fr))');
     assert.equal(desktop.gap, '1.25rem');
-    assert.equal(desktop.paddingTop, '0.75rem');
-    assert.equal(desktop.paddingRight, '');
+    assert.equal(desktop.getPropertyValue('padding-top'), '0.75rem');
+    assert.equal(desktop.getPropertyValue('padding-right'), '');
     const phone = rule(rules.find(r => r.conditionText === '(width < 560px)').cssRules, '.portfolio-wall-grid');
-    assert.equal(phone.gridTemplateColumns, 'repeat(2, minmax(0, 1fr))');
+    assert.equal(phone.getPropertyValue('grid-template-columns'), 'repeat(2, minmax(0, 1fr))');
     assert.equal(phone.gap, '1rem');
     const small = rules.filter(r => r.conditionText === '(max-width: 768px)').flatMap(r => [...r.cssRules]);
     for (const [list, offset, width, height] of [[rules, '-12px', '48px', '32px'], [small, '-9px', '42px', '28px']]) {
@@ -387,16 +387,30 @@ test('canvas skips the contact wave behind a detail view', () => {
     }
 });
 
-test('PDF viewer ignores keyboard navigation while PDF.js is loading', () => {
+function setBrowserLanguages(window, languages, language = languages?.[0]) {
+    Object.defineProperties(window.navigator, {
+        languages: {value: languages},
+        language: {value: language}
+    });
+}
+
+function loadViewer(languages, language) {
     const errors = [];
     const console = new VirtualConsole();
     console.on('jsdomError', error => errors.push(error));
     const {window} = new JSDOM(fs.readFileSync(path.join(root, 'viewer.html'), 'utf8'), {
         url: 'https://portfolio.test/viewer.html', runScripts: 'outside-only', virtualConsole: console
     });
+    setBrowserLanguages(window, languages, language);
     window.HTMLCanvasElement.prototype.getContext = () => ({});
     window.pdfjsLib = {GlobalWorkerOptions: {}, getDocument: () => ({promise: new Promise(() => {})})};
     window.eval(window.document.querySelector('script:not([src])').textContent);
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    return {window, errors};
+}
+
+test('PDF viewer ignores keyboard navigation while PDF.js is loading', () => {
+    const {window, errors} = loadViewer(['en-US']);
     for (const key of ['ArrowRight', 'ArrowLeft', ' ']) {
         window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', {key, bubbles: true}));
     }
@@ -405,8 +419,7 @@ test('PDF viewer ignores keyboard navigation while PDF.js is loading', () => {
     window.close();
 });
 
-for (const width of [1280, 390]) {
-test(`gallery integrates with language and scrolling at ${width}px`, () => {
+function loadPortfolio(width, languages, language) {
     const errors = [];
     const console = new VirtualConsole();
     console.on('jsdomError', error => errors.push(error));
@@ -415,6 +428,7 @@ test(`gallery integrates with language and scrolling at ${width}px`, () => {
         virtualConsole: console
     });
     const {window} = dom;
+    setBrowserLanguages(window, languages, language);
     window.innerWidth = width;
     window.scrollTo = () => {};
     window.setTimeout = callback => { callback(); return 1; };
@@ -434,6 +448,43 @@ test(`gallery integrates with language and scrolling at ${width}px`, () => {
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     window.eval(['portfolio-translations.js', 'portfolio-gallery.js', 'script.js']
         .map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n'));
+    return {window, errors};
+}
+
+test('portfolio and PDF viewer detect the first supported browser language', () => {
+    const labels = {
+        zh: ['同分类其他作品', '返回主页'],
+        ja: ['同じカテゴリーの他の作品', 'ホームに戻る'],
+        en: ['More in this category', 'Back to Home']
+    };
+    for (const [languages, expected, language] of [
+        [['zh-CN', 'en'], 'zh'], [['zh-Hant'], 'zh'], [['ja-JP'], 'ja'],
+        [['en-US'], 'en'], [['fr-FR'], 'en'], [['fr', 'ja', 'zh'], 'ja'],
+        [[], 'zh', 'zh-TW'], [undefined, 'ja', 'ja-JP']
+    ]) {
+        const {window, errors} = loadPortfolio(1280, languages, language);
+        const {document} = window;
+        document.dispatchEvent(new window.Event('DOMContentLoaded'));
+        assert.deepEqual(errors, []);
+        assert.equal(document.documentElement.lang, expected);
+        assert.equal(document.querySelector('.related-works-label').textContent, labels[expected][0]);
+        for (const n of [1, 2, 3]) {
+            const role = document.querySelector(`[data-i18n="exp_${n}_role"]`);
+            assert.equal(role.querySelectorAll('br').length, 1);
+        }
+        window.close();
+
+        const viewer = loadViewer(languages, language);
+        assert.deepEqual(viewer.errors, []);
+        assert.equal(viewer.window.document.documentElement.lang, expected);
+        assert.equal(viewer.window.document.getElementById('back-text').textContent, labels[expected][1]);
+        viewer.window.close();
+    }
+});
+
+for (const width of [1280, 390]) {
+test(`gallery integrates with language and scrolling at ${width}px`, () => {
+    const {window, errors} = loadPortfolio(width, ['ja-JP']);
     const wrapped = window.document.getElementById('work-aws-shirt');
     const spacer = window.document.createElement('div');
     spacer.className = 'work-item-spacer';

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HEISEI'S PAGE | PORTFOLIO VIEWER</title>
-    <meta name="portfolio-version" content="20261218.5">
+    <meta name="portfolio-version" content="20261218.6">
     <!-- Favicon (Red Knot Logo) -->
     <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261218.5">
+    <link rel="stylesheet" href="style.css?v=20261218.6">
 
     <!-- PDF.js via CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
@@ -350,16 +350,21 @@
     </div>
 
     <script>
-        // Language string injection
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedLang = localStorage.getItem('preferredLanguage');
-            const backText = document.getElementById('back-text');
-            if (savedLang === 'zh') {
-                backText.textContent = "返回主页";
-            } else if (savedLang === 'ja') {
-                backText.textContent = "ホームに戻る";
+        function detectBrowserLanguage() {
+            const languages = navigator.languages?.length
+                ? navigator.languages : [navigator.language, navigator.userLanguage];
+            for (const language of languages) {
+                const prefix = language?.slice(0, 2).toLowerCase();
+                if (['zh', 'ja', 'en'].includes(prefix)) return prefix;
             }
-        });
+            return 'en';
+        }
+
+        const lang = detectBrowserLanguage();
+        document.documentElement.lang = lang;
+        document.getElementById('back-text').textContent = {
+            zh: '返回主页', ja: 'ホームに戻る', en: 'Back to Home'
+        }[lang];
 
         // Initialize PDF.js worker
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';

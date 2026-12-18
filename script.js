@@ -14,13 +14,13 @@ const translations = {
         experience_title: "Experience",
         exp_1_year: "2024 - 2030",
         exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
-        exp_1_role: "Strategic Design Course (M.A. & Ph.D.)_Kyushu University",
+        exp_1_role: "Strategic Design Course (M.A. & Ph.D.)<br>Kyushu University",
         exp_2_year: "2021 - 2024",
         exp_2_org: "Industrial Design",
-        exp_2_role: "School of Industrial Design_Shandong University of Art & Design",
+        exp_2_role: "School of Industrial Design<br>Shandong University of Art & Design",
         exp_3_year: "2020 - 2021",
         exp_3_org: "Landscape Architecture",
-        exp_3_role: "School of Architecture & Landscape Design_Shandong University of Art & Design",
+        exp_3_role: "School of Architecture & Landscape Design<br>Shandong University of Art & Design",
         portfolio_title: "Recent Works",
         work_1_title: "OVO | AI Hardware Design",
         work_1_sub: "2026 / PRODUCT DESIGN",
@@ -76,13 +76,13 @@ const translations = {
         experience_title: "个人经历",
         exp_1_year: "2024 - 2030",
         exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
-        exp_1_role: "战略设计课程（硕博）_九州大学",
+        exp_1_role: "战略设计课程（硕博）<br>九州大学",
         exp_2_year: "2021 - 2024",
         exp_2_org: "工业设计",
-        exp_2_role: "工业设计学院_山东工艺美术学院",
+        exp_2_role: "工业设计学院<br>山东工艺美术学院",
         exp_3_year: "2020 - 2021",
         exp_3_org: "风景园林",
-        exp_3_role: "建筑与景观设计学院_山东工艺美术学院",
+        exp_3_role: "建筑与景观设计学院<br>山东工艺美术学院",
         portfolio_title: "近期作品",
         work_1_title: "OVO | AI硬件设计",
         work_1_sub: "2026 / 产品设计",
@@ -137,13 +137,13 @@ const translations = {
         experience_title: "経歴",
         exp_1_year: "2024 - 2030",
         exp_1_org: "<a href='https://sodes.org/' target='_blank' rel='noopener noreferrer' class='text-white hover-opacity underline'>SoDesLab</a>",
-        exp_1_role: "ストラテジックデザインコース（修士・博士）_九州大学",
+        exp_1_role: "ストラテジックデザインコース（修士・博士）<br>九州大学",
         exp_2_year: "2021 - 2024",
         exp_2_org: "インダストリアルデザイン",
-        exp_2_role: "工業デザイン学部_山東工芸美術学院",
+        exp_2_role: "工業デザイン学部<br>山東工芸美術学院",
         exp_3_year: "2020 - 2021",
         exp_3_org: "ランドスケープデザイン",
-        exp_3_role: "建築・景観デザイン学部_山東工芸美術学院",
+        exp_3_role: "建築・景観デザイン学部<br>山東工芸美術学院",
         portfolio_title: "最近の作品",
         work_1_title: "OVO | AIハードウェアデザイン",
         work_1_sub: "2026 / プロダクトデザイン",
@@ -204,6 +204,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const titledElements = document.querySelectorAll('[data-i18n-title]');
     let languageTimer;
 
+    function detectBrowserLanguage() {
+        const languages = navigator.languages?.length
+            ? navigator.languages : [navigator.language, navigator.userLanguage];
+        for (const language of languages) {
+            const prefix = language?.slice(0, 2).toLowerCase();
+            if (['zh', 'ja', 'en'].includes(prefix)) return prefix;
+        }
+        return 'en';
+    }
+
     function setLanguage(lang, animate = true) {
         const dictionary = translations[lang];
         if (!dictionary) return;
@@ -252,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const revealOnLoad = document.querySelectorAll('.reveal-on-load');
 
     // Trigger initial load animations
-    setLanguage('ja', false);
+    setLanguage(detectBrowserLanguage(), false);
 
     if (ctx) {
         document.body.classList.add('has-intro');
