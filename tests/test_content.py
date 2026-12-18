@@ -58,15 +58,21 @@ class ContentTest(unittest.TestCase):
             self.assertIn(panel, self.ids[panel['aria-labelledby']]['ancestors'])
 
         slugs = [
-            'lab-web', 'lab-plog', 'lab-shirts', 'museum-insect', 'museum-amino',
-            'aws-shirt', 'aws-bag', 'student-ovo', 'student-mush', 'student-mush-model',
-            'student-ma', 'student-myriorama', 'student-memories', 'student-card',
-            'student-cup', 'student-solar', 'student-braille', 'student-archive',
+            'lab-shirts', 'museum-insect', 'lab-map-model', 'lab-map-system',
+            'lab-web', 'lab-plog', 'student-myriorama', 'student-memories',
+            'aws-bag', 'museum-amino', 'aws-shirt', 'student-card', 'student-ovo',
+            'student-braille', 'student-mush', 'student-mush-model', 'student-solar',
+            'student-ma', 'student-cup', 'student-archive',
         ]
         self.assertEqual([t['id'] for t in tiles], ['tile-' + s for s in slugs])
         items = [n for n in nodes if 'work-item' in n.get('class', '').split()]
-        self.assertEqual([n['id'] for n in items], ['work-' + s for s in slugs])
-        for tile, item, slug in zip(tiles, items, slugs):
+        self.assertCountEqual([n['id'] for n in items], ['work-' + s for s in slugs])
+        self.assertEqual([n['id'] for n in items if self.ids['works-lab'] in n['ancestors']], [
+            'work-lab-shirts', 'work-lab-map-model', 'work-lab-map-system',
+            'work-lab-web', 'work-lab-plog',
+        ])
+        for tile, slug in zip(tiles, slugs):
+            item = self.ids['work-' + slug]
             category = slug.split('-')[0]
             self.assertEqual(tile['tag'], 'a')
             self.assertEqual(tile['ancestors'][-1]['class'], 'portfolio-wall-grid')
@@ -95,7 +101,7 @@ class ContentTest(unittest.TestCase):
         for filename in ('index.html', 'viewer.html'):
             doc = Document((ROOT / filename).read_text())
             version = next(n for n in doc.nodes if n.get('name') == 'portfolio-version')
-            self.assertEqual(version['content'], '20261218.3')
+            self.assertEqual(version['content'], '20261218.4')
             for node in doc.nodes:
                 url = node.get('src') or node.get('href', '')
                 if url.partition('?')[0] in ('style.css', 'portfolio-gallery.js',
@@ -172,13 +178,12 @@ class ContentTest(unittest.TestCase):
 
     def test_wall_media_and_badges(self):
         media = [
-            'lab/cover.jpg', 'lab/plog-wall.jpg', 'lab/shirt-front.jpg',
-            'museum/mushi-free.jpg', 'practice/amino-home.jpg',
-            'aws/shirt-front.jpg', 'aws/bag-main.jpg',
-            'work1/01.png', 'work2/01.png', 'other/01.png', 'work3/01.png',
+            'lab/chris-back.jpg', 'museum/mushi-free.jpg', 'lab/fukuoka-map-detail.jpg',
+            'lab/voice-map-desktop.jpg', 'lab/cover.jpg', 'lab/plog-wall.jpg',
             'practice/myriorama-analysis-ja.jpg', 'practice/memories-home-en.jpg',
-            'practice/business-card.jpg', 'other/02.png', 'other/03.png',
-            'other/11.png', 'other/04.png',
+            'aws/bag-main.jpg', 'practice/amino-home.jpg', 'aws/shirt-front.jpg',
+            'practice/business-card.jpg', 'work1/01.png', 'other/11.png', 'work2/01.png',
+            'other/01.png', 'other/03.png', 'work3/01.png', 'other/02.png', 'other/04.png',
         ]
         logos = {'lab': 'sodeslab.png', 'museum': 'kagakukan.svg', 'aws': 'aws.svg'}
         tiles = [n for n in self.doc.nodes if 'work-tile' in n.get('class', '').split()]
@@ -204,6 +209,35 @@ class ContentTest(unittest.TestCase):
             self.assertIs(images[1]['ancestors'][-1], badge)
             self.assertEqual(images[1]['src'], './images/badges/' + logos[category])
             self.assertEqual(images[1]['alt'], '')
+
+    def test_lab_media_and_links(self):
+        tracks = {
+            'shirts': ['chris-back', 'chris-sleeve', 'chris-front', 'shirt-front', 'shirt-side'],
+            'map-model': ['fukuoka-map-detail', 'fukuoka-map-overview', 'fukuoka-map-partition'],
+            'map-system': ['voice-map-desktop', 'voice-map-player', 'voice-record-mobile',
+                           'voice-guide-1', 'voice-guide-2', 'voice-guide-3'],
+        }
+        for slug, names in tracks.items():
+            item = self.ids['work-lab-' + slug]
+            images = [n for n in self.doc.nodes if n['tag'] == 'img' and item in n['ancestors']]
+            self.assertEqual([n['src'] for n in images], ['./images/lab/' + name + '.jpg' for name in names])
+            for image in images:
+                self.assertEqual(image['ancestors'][-2]['class'], 'work-images-scroll')
+                self.assertTrue(image['alt'].strip())
+                self.assertEqual(image['loading'], 'lazy')
+                self.assertEqual(image['decoding'], 'async')
+
+        for slug, key, url in [
+            ('map-model', 'lab_map_model_link', 'https://pcerony.github.io/fukuoka-city-model-preview/'),
+            ('map-system', 'lab_map_sys_link', 'https://voice.heisei.space/'),
+        ]:
+            item = self.ids['work-lab-' + slug]
+            link, = [n for n in self.doc.nodes if n['tag'] == 'a' and item in n['ancestors']]
+            self.assertEqual(link['data-i18n'], key)
+            self.assertEqual(link['href'], url)
+            self.assertEqual(link['class'], 'lab-project-link text-white')
+            self.assertEqual(link['target'], '_blank')
+            self.assertEqual(link['rel'], 'noopener noreferrer')
 
     def test_research_cover_badge(self):
         images = [n for n in self.doc.nodes if n['tag'] == 'img'
@@ -247,6 +281,8 @@ process.stdout.write(vm.runInContext('JSON.stringify(translations)', context));
         for node in self.doc.nodes:
             for attribute, target in [('data-i18n-label', 'aria-label'), ('data-i18n-title', 'title')]:
                 if attribute in node:
+                    for language in ('en', 'zh', 'ja'):
+                        self.assertTrue(translations[language].get(node[attribute]), (language, node[attribute]))
                     self.assertEqual(node[target], translations['en'][node[attribute]])
             key = node.get('data-i18n')
             if key:

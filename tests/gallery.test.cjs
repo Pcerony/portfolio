@@ -70,6 +70,8 @@ function setup(hash = '', {full = false, reduced = false, canvasContext = null} 
         url: 'https://portfolio.test/' + hash, runScripts: 'outside-only'
     });
     const {window} = dom;
+    const original = new Map([...window.document.querySelectorAll('.portfolio-band')].map(
+        panel => [panel.id, [...panel.querySelectorAll('.work-item')]]));
     const scrolls = [];
     const destinations = [];
     window.scrollTo = (...args) => scrolls.push(args);
@@ -92,7 +94,7 @@ function setup(hash = '', {full = false, reduced = false, canvasContext = null} 
         window.eval(fs.readFileSync(path.join(root, 'script.js'), 'utf8'));
     }
     window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
-    return {window, document: window.document, scrolls, destinations};
+    return {window, document: window.document, scrolls, destinations, original};
 }
 
 function assertSelection(document, slug, original) {
@@ -111,12 +113,12 @@ function assertSelection(document, slug, original) {
     return label;
 }
 
-test('all 18 tiles feature their work before the remaining category in original order', () => {
+test('all 20 tiles feature their work before the remaining category in original order', () => {
     const {window, document} = setup();
     assert.equal(document.querySelectorAll('.portfolio-band:not([hidden])').length, 0);
     assert.equal(document.querySelectorAll('#portfolio .category-cover').length, 0);
     const tiles = document.querySelectorAll('#portfolio .portfolio-wall-grid > .work-tile');
-    assert.equal(tiles.length, 18);
+    assert.equal(tiles.length, 20);
     assert.equal(document.querySelectorAll('#research-cover .cover-media > img').length, 1);
     assert.equal(document.querySelectorAll('#research p').length, 1);
     for (const tile of tiles) {
@@ -159,10 +161,10 @@ test('AWS second layer directly shows both projects and descriptions', () => {
     window.close();
 });
 
-test('lab has development, operations and member shirts with shared image tracks', () => {
+test('lab has shared image tracks for shirts, both maps, development and operations', () => {
     const {window, document} = setup('#works-lab');
-    assert.equal(document.querySelectorAll('#works-lab .work-item').length, 3);
-    assert.equal(document.querySelectorAll('#works-lab .work-images-scroll').length, 3);
+    assert.equal(document.querySelectorAll('#works-lab .work-item').length, 5);
+    assert.equal(document.querySelectorAll('#works-lab .work-images-scroll').length, 5);
     assert.equal(document.querySelector('#tile-lab-web .work-tile-frame > img').getAttribute('src'), './images/lab/cover.jpg');
     assert.ok(document.querySelector('#works-lab [data-i18n="lab_ops_flow"]'));
     window.close();
@@ -228,11 +230,10 @@ test('concept projects retain their original scrolling layout, not gallery tiles
 });
 
 test('direct work hashes and category hashes preserve the default order', () => {
-    const {window, document} = setup('#work-student-braille');
+    const {window, document, original: defaults} = setup('#work-student-braille');
     for (const category of ['student', 'lab', 'museum', 'aws']) {
         const panel = document.getElementById('works-' + category);
-        const original = [...document.querySelectorAll('.work-tile[data-category="' + category + '"]')]
-            .map(tile => document.getElementById(tile.hash.slice(1)));
+        const original = defaults.get(panel.id);
         const slug = category === 'student' ? 'student-braille' : original.at(-1).id.slice(5);
         if (category !== 'student') {
             window.location.hash = '#work-' + slug;
@@ -260,7 +261,7 @@ test('direct work hashes and category hashes preserve the default order', () => 
 
 test('wall badges sit outside image frames and research keeps its botanical badge', () => {
     const {window, document} = setup();
-    assert.equal(document.querySelectorAll('.work-tile > .work-badge[aria-hidden="true"] > img[alt=""]').length, 7);
+    assert.equal(document.querySelectorAll('.work-tile > .work-badge[aria-hidden="true"] > img[alt=""]').length, 9);
     assert.equal(document.querySelectorAll('.work-tile-frame .work-badge').length, 0);
     assert.equal(document.querySelectorAll('[data-category="student"] .work-badge').length, 0);
     assert.equal(document.querySelectorAll('[data-category="aws"] .work-badge--wide').length, 2);
@@ -509,7 +510,7 @@ test(`gallery integrates with language and scrolling at ${width}px`, () => {
     assertPinnedCount(desktop ? 1 : 0);
     visit('#work-lab-plog');
     assertSelection(document, 'lab-plog', original.get('works-lab'));
-    assertPinnedCount(desktop ? 3 : 0);
+    assertPinnedCount(desktop ? 5 : 0);
     window.document.querySelector('#detail-back').click();
     assertPinnedCount(0);
     assert.equal(window.document.querySelector('#works-aws [data-i18n="aws_shirt_title"]').textContent, 'UG | 社区 T 恤');
